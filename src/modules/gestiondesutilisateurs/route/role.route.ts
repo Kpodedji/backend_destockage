@@ -1,9 +1,8 @@
 import * as express from 'express';
-import { createRole, deleteRole,createRolePermeission,deleteRolePermission, getAllRoles, getRole, getSimpleRole, updateRole } from '../controller/role.controller';
+import { deleteRole,createRolePermeission,deleteRolePermission, getAllRoles, getRole, getSimpleRole, updateRole } from '../controller/role.controller';
 import { checkPermission } from '../../../middlewares/auth.middleware';
 
 export const rolesRoutes = (router: express.Router) => {
-  router.post('/api/roles',checkPermission('AddRole'), createRole);
   router.get('/api/roles', checkPermission('ListRole'),getAllRoles);
   router.get('/api/roles/simple/:id', getSimpleRole);
   router.get('/api/roles/:id', checkPermission ('ViewRole'),getRole);

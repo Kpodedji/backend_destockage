@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { getAllUsers,updatePassword, deleteUser, updateUser, getUser, createUser, ChangerPasswordAdmin, switchUser, maxUser, getAllLivreurs, addLivreurCommande, deleteZoneLivreur, getLivreurByZone, getZonesNotIn, addZonesNotIn, getUsers, updateUsers } from '../controller/user.controller';
+import { getAllUsers,updatePassword, deleteUser, updateUser, getUser, createUser, ChangerPasswordAdmin, switchUser, getAllLivreurs, addLivreurCommande, deleteZoneLivreur, getLivreurByZone, getZonesNotIn, addZonesNotIn, getUsers, updateUsers } from '../controller/user.controller';
 import { checkPermission } from '../../../middlewares/auth.middleware';
 import { createContactUser, getAllContactsUser } from '../controller/contactUser.controller';
 
@@ -8,7 +8,7 @@ export const userRoutes = (router: express.Router) => {
   router.get('/api/livreurs',checkPermission('ListLivreur'), getAllLivreurs);
   router.get('/api/zone/livreurs/:id', checkPermission('LivreurByZone'),getLivreurByZone);
   router.get('/api/zonerestant/livreurs/:userId',checkPermission('LivreurZonesNotIn'), getZonesNotIn);
-  router.get('/api/maxusers/:id', checkPermission('MaxUser'),maxUser);
+  // router.get('/api/maxusers/:id', checkPermission('MaxUser'),maxUser);
   router.post('/api/users',checkPermission('AddUser'), createUser);
   router.post('/api/commande/livreur',checkPermission('AddLivreurCommande'),addLivreurCommande);
   router.post('/api/zone/livreur/:userId',checkPermission('LivreurByZonesNotIn'),addZonesNotIn);

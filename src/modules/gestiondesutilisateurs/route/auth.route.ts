@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { AuthenticatedUser, Login, LoginAbonner,codeVerification, Logout, Refresh, 
 Register, verifyAuth, ResetPasswordAbonner, SendResetPasswordCode,
-RegisterClient, LoginClient } from "../controller/auth.controller";
+ } from "../controller/auth.controller";
 
 export const authentication = (router: Router) => {
     // router.post('/api/auth/register', Register)
@@ -9,8 +9,6 @@ export const authentication = (router: Router) => {
     //router.post('/auth/loginnew', LoginPassport)
     router.post('/api/sendrestepasswordcode/abonner', SendResetPasswordCode)
     router.post('/api/resetpassword/abonner', ResetPasswordAbonner)
-    router.post('/api/register/client', RegisterClient)
-    router.post('/api/login/client', LoginClient)
     router.post('/api/login/abonner', LoginAbonner)
     router.post('/api/checkverification',codeVerification)
     router.post('/api/auth/login', Login)

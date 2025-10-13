@@ -264,39 +264,39 @@ export const getNbVisiteurs = async (req: Request, res: Response) => {
   }
 };
 
-export const countVisiteur = async (req: Request, res: Response) => {
-  try {
-    console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
-    console.log("visiteur", req.session);
-    console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
-    var data = req.session;
-    if (!req.session.visited) {
-      req.session.visited = true;
-      req.session.save((err) => {
-        if (err) {
-          console.error("Erreur lors de la sauvegarde de la session:", err);
-        }
-      });
-      console.log("visiteur", req.session);
-      data = req.session;
-      //visitCount++;
-      const apropos = await myDataSource.getRepository(Apropos).findOne({
-        where: { statut: true },
-      });
-      if (apropos) {
-        console.log("apropos", apropos.nbVisite);
-        apropos.nbVisite = apropos.nbVisite + 1;
-        await myDataSource.getRepository(Apropos).save(apropos);
-      }
-    }
-    const message = `Le nombre de visiteur a bien été récupéré.`;
-    return success(res, 200, { data }, message);
-  } catch (error) {
-    return generateServerErrorCode(
-      res,
-      500,
-      error,
-      "Le nombre de visiteur n'a pas pu être récupéré. Réessayez dans quelques instants."
-    );
-  }
-};
+// export const countVisiteur = async (req: Request, res: Response) => {
+//   try {
+//     console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
+//     console.log("visiteur", req.session);
+//     console.log("VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
+//     var data = req.session;
+//     if (!req.session.visited) {
+//       req.session.visited = true;
+//       req.session.save((err) => {
+//         if (err) {
+//           console.error("Erreur lors de la sauvegarde de la session:", err);
+//         }
+//       });
+//       console.log("visiteur", req.session);
+//       data = req.session;
+//       //visitCount++;
+//       const apropos = await myDataSource.getRepository(Apropos).findOne({
+//         where: { statut: true },
+//       });
+//       if (apropos) {
+//         console.log("apropos", apropos.nbVisite);
+//         apropos.nbVisite = apropos.nbVisite + 1;
+//         await myDataSource.getRepository(Apropos).save(apropos);
+//       }
+//     }
+//     const message = `Le nombre de visiteur a bien été récupéré.`;
+//     return success(res, 200, { data }, message);
+//   } catch (error) {
+//     return generateServerErrorCode(
+//       res,
+//       500,
+//       error,
+//       "Le nombre de visiteur n'a pas pu être récupéré. Réessayez dans quelques instants."
+//     );
+//   }
+// };

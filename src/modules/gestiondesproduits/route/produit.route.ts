@@ -1,12 +1,12 @@
 import * as express from 'express';
-import { createProduit, deleteProduit,getShopProduits,getAllImageProduit, getSimilarProduct,getAllProduit, getProduit, updateProduit, createProduitCategorie, getCategoriesNotIn, deleteProduitCategorie, getAllMediaInProduit, getCollectionsNotFor, deleteCollectionProduit, createProduitCollection, startProduitPromo, endProduitPromo, switchFeature, switchHot, getProductsByCategory, getProductsById, getBrands, countProduits, MiseAjour, getCollectionsBySlugs, switchProduit } from '../controller/produit.controller';
+import { deleteProduit,getShopProduits,getAllImageProduit, getSimilarProduct,getAllProduit, getProduit, updateProduit, createProduitCategorie, getCategoriesNotIn, deleteProduitCategorie, getAllMediaInProduit, getCollectionsNotFor, deleteCollectionProduit, createProduitCollection, startProduitPromo, endProduitPromo, switchFeature, switchHot, getProductsByCategory, getProductsById, getBrands, countProduits, getCollectionsBySlugs, switchProduit } from '../controller/produit.controller';
 import { prduitListen } from '../../../configs/uploads';
 import { checkPermission } from '../../../middlewares/auth.middleware';
 import { multerErrorHandler } from '../../../configs/response';
 
 export  const produitsRoutes =  (router: express.Router) => {
   //listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}])
-  router.post('/api/produits',prduitListen.fields([{ name: 'urlImage', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), checkPermission('AddProduit'),createProduit,multerErrorHandler);
+  router.post('/api/produits',prduitListen.fields([{ name: 'urlImage', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), checkPermission('AddProduit'),multerErrorHandler);
   //router.get('/api/produits', checkPermission('ListProduit'), getAllProduit);
  // router.get("/api/products",checkPermission('ListShopProduits'),getShopProduits)
   //router.get("/api/products/count",checkPermission('CountProduit'),countProduits)

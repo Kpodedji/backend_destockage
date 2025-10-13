@@ -1,7 +1,5 @@
 import { IsNotEmpty } from "class-validator";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn } from "typeorm";
-import { AdresseLivraison } from "../../gestiondescommandes/entity/AdresseLivraison";
-
 @Entity()
 export class Pays{
     @PrimaryGeneratedColumn()
@@ -30,10 +28,6 @@ export class Pays{
     @Column({default:0})
     @IsNotEmpty({message:"Le tarif est obligatoire"})
     tarifs:number
-
-    @ManyToOne(()=> AdresseLivraison, (adresseLivraison)=>adresseLivraison.pays)
-    adressesLivraisons:AdresseLivraison
-
     @CreateDateColumn()
     createdAt:Timestamp
     

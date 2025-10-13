@@ -6,8 +6,7 @@ import { Brackets } from "typeorm";
 import { checkRelationsOneToMany } from "../../../configs/checkRelationsOneToManyBeforDelete";
 import { Categorie } from "../entity/Categorie";
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
-import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
-import { Contrat } from "../../gestiondescontrats/entity/Contrat";
+
 import { User } from "../../gestiondesutilisateurs/entity/user.entity";
 
 // export const createCategorie = async (req: Request, res: Response) => {
@@ -150,46 +149,46 @@ export const getAllCategories = async (req: Request, res: Response) => {
     })
 };
 
-export const getMarchandCategories = async (req: Request, res: Response) => {
-    try {
-        const userId = parseInt(req.params.userId, 10);
+// export const getMarchandCategories = async (req: Request, res: Response) => {
+//     try {
+//         const userId = parseInt(req.params.userId, 10);
 
-        if (isNaN(userId)) {
-            const message = `L'ID de l'utilisateur n'est pas valide.`;
-            return generateServerErrorCode(res, 400, null, message);
-        }
+//         if (isNaN(userId)) {
+//             const message = `L'ID de l'utilisateur n'est pas valide.`;
+//             return generateServerErrorCode(res, 400, null, message);
+//         }
 
-        const user = await myDataSource.getRepository(User).findOne({
-            where: { id: userId },
-            relations: ['marchand']
-        });
+//         const user = await myDataSource.getRepository(User).findOne({
+//             where: { id: userId },
+//             relations: ['marchand']
+//         });
 
-        if (!user || !user.marchand) {
-            const message = `Le marchand pour cet utilisateur n'a pas été trouvé.`;
-            return generateServerErrorCode(res, 404, null, message);
-        }
+//         if (!user || !user.marchand) {
+//             const message = `Le marchand pour cet utilisateur n'a pas été trouvé.`;
+//             return generateServerErrorCode(res, 404, null, message);
+//         }
 
-        const marchandId = user.marchand.id;
+//         const marchandId = user.marchand.id;
 
-        const marchand = await myDataSource.getRepository(Marchand).findOne({
-            where: { id: marchandId },
-            relations: ['contrats', 'contrats.categories']
-        });
+//         const marchand = await myDataSource.getRepository(Marchand).findOne({
+//             where: { id: marchandId },
+//             relations: ['contrats', 'contrats.categories']
+//         });
 
-        if (!marchand) {
-            const message = `Le marchand n'a pas été trouvé.`;
-            return generateServerErrorCode(res, 404, null, message);
-        }
+//         if (!marchand) {
+//             const message = `Le marchand n'a pas été trouvé.`;
+//             return generateServerErrorCode(res, 404, null, message);
+//         }
 
-        const categories = marchand.contrats.flatMap(contrat => contrat.categories);
+//         const categories = marchand.contrats.flatMap(contrat => contrat.categories);
 
-        const message = 'La liste des catégories a bien été récupérée.';
-        return success(res, 200, categories, message);
-    } catch (error) {
-        const message = `La liste des catégories n'a pas pu être récupérée. Réessayez dans quelques instants.`;
-        return generateServerErrorCode(res, 500, error, message);
-    }
-};
+//         const message = 'La liste des catégories a bien été récupérée.';
+//         return success(res, 200, categories, message);
+//     } catch (error) {
+//         const message = `La liste des catégories n'a pas pu être récupérée. Réessayez dans quelques instants.`;
+//         return generateServerErrorCode(res, 500, error, message);
+//     }
+// };
 
 export const getTopCategories = async (req: Request, res: Response) => {
     await myDataSource.getRepository(Categorie).find(
@@ -222,7 +221,6 @@ export const getCategorie = async (req: Request, res: Response) => {
             couleur: true,
             taille: true,
             collections: true,
-            marchand: true,
             images:true,
             },
             categories:true,

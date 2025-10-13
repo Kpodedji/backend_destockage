@@ -10,89 +10,7 @@ import { Brackets } from "typeorm";
 import { checkRelationsOneToMany } from "../../../configs/checkRelationsOneToManyBeforDelete";
 import { User } from "../entity/user.entity";
 
-    export const createRole = async (req: Request, res: Response) => {
-        const { privileges, ...roleData } = req.body;
-    
-        const roleRepository = myDataSource.getRepository(Role);
-        const userRepository = myDataSource.getRepository(User);
-    
-        const userId = req.headers['userid'];
-        if (!userId) {
-            return res.status(400).json({ message: "L'identifiant de l'utilisateur n'est pas fourni dans les en-têtes.." });
-        }
-    
-        try {
-            const userConnecte = await userRepository.findOne({
-                where: { id: Number(userId) },
-                relations: ['marchand']
-            });
-    
-            if (!userConnecte) {
-                return res.status(404).json({ message: "Utilisateur non trouvé." });
-            }
-    
-            await myDataSource.manager.transaction(async (transactionalEntityManager) => {
-                if (userConnecte.estMarchand && userConnecte.marchand) {
-                    roleData.marchandId = userConnecte.marchand.id;
-                }
-    
-                const role = roleRepository.create(roleData);
-                const errors = await validate(role);
-    
-                if (errors.length > 0) {
-                    const message = validateMessage(errors);
-                    return generateServerErrorCode(res, 400, errors, message);
-                }
-    
-                const savedRoleOrRoles = await transactionalEntityManager.save(role);
-    
-                if (privileges && savedRoleOrRoles) {
-                    if (Array.isArray(savedRoleOrRoles)) {
-                        const savedRoles = savedRoleOrRoles as Role[];
-                        for (const savedRole of savedRoles) {
-                            const rolePermissions = privileges.map(permissionId => {
-                                const rolePermission = new RolePermission();
-                                rolePermission.permissionId = permissionId;
-                                rolePermission.roleId = savedRole.id;
-                                return rolePermission;
-                            });
-    
-                            await transactionalEntityManager.save(rolePermissions);
-                        }
-                    } else {
-                        const savedRole = savedRoleOrRoles as Role;
-                        const rolePermissions = privileges.map(permissionId => {
-                            const rolePermission = new RolePermission();
-                            rolePermission.permissionId = permissionId;
-                            rolePermission.roleId = savedRole.id;
-                            return rolePermission;
-                        });
-    
-                        await transactionalEntityManager.save(rolePermissions);
-                    }
-                }
-    
-                return savedRoleOrRoles;
-            }).then(role => {
-                const message = `Le rôle et ses privilèges ont bien été créés.`;
-                return success(res, 201, role, message);
-            }).catch(error => {
-                if (error instanceof ValidationError) {
-                    return generateServerErrorCode(res, 400, error, 'Ce rôle existe déjà');
-                }
-                if (error.code === "ER_DUP_ENTRY") {
-                    return generateServerErrorCode(res, 400, error, 'Ce rôle existe déjà');
-                }
-                const message = `Le rôle n'a pas pu être ajouté. Réessayez dans quelques instants.`;
-                return generateServerErrorCode(res, 500, error, message);
-            });
-        } catch (error) {
-            const message = `Erreur lors de la création du rôle. Réessayez dans quelques instants.`;
-            return generateServerErrorCode(res, 500, error, message);
-        }
-    };
-    
-    
+
     export const createRolePermeission = async (req: Request, res: Response) => {
         if (req.body.privileges.length < 1) {
             return generateServerErrorCode(res,400,"Aucune liste de privilège","Aucune liste de privilège")
@@ -168,12 +86,7 @@ import { User } from "../entity/user.entity";
                     'permission.description'
                 ])
                 .leftJoin('role.rolePermissions', 'rolePermissions')
-                .leftJoin('rolePermissions.permission', 'permission');
-    
-            if (userConnecte.estMarchand) {
-                rolesQuery = rolesQuery.where("role.marchandId = :marchandId", { marchandId: userConnecte.marchand.id });
-            }
-    
+                .leftJoin('rolePermissions.permission', 'permission')
             const roles = await rolesQuery.getMany();
     
             return res.status(200).json({ roles });

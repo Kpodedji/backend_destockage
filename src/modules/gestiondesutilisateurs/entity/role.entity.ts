@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, DeleteDateColumn, CreateDateCol
 import { RolePermission } from "./RolePermission.entity"
 import { User } from "./user.entity"
 import { IsNotEmpty } from "class-validator"
-import { Marchand } from "../../gestiondesmarchands/entity/Marchand"
+// import { Marchand } from "../../gestiondesmarchands/entity/Marchand"
 
 @Entity()
 export class Role {
@@ -32,8 +32,8 @@ export class Role {
     @Column({ nullable: true })
     marchandId: number;
 
-    @ManyToOne(() => Marchand, marchand => marchand.roles)
-    marchand: Marchand;
+    // @ManyToOne(() => Marchand, marchand => marchand.roles)
+    // marchand: Marchand;
 
     @CreateDateColumn()
     createdAt:Date;

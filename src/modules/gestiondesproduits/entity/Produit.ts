@@ -7,8 +7,6 @@ import { Marque } from "./Marque";
 import { Couleur } from "./Couleur";
 import { Promotion } from "./Promotion";
 import { ProduitToPromotion } from "./ProduitToPromotion";
-import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
-import { ProduitCommande } from "../../gestiondescommandes/entity/ProduitCommande";
 import { Collection } from "./Collection";
 import { Media } from "../../gestiondesarticles/entity/Media";
 import { ProduitCategorie } from "./ProduitCategorie";
@@ -138,13 +136,6 @@ export class Produit{
     
     @OneToMany(() => ProduitToPromotion, produitToPromotion => produitToPromotion.produit)
     produitToPromotions: ProduitToPromotion[];
-
-    @ManyToOne(()=>Marchand, (marchand)=>marchand.produits)
-    @JoinColumn()
-    marchand:Marchand
-
-    @OneToMany(() => ProduitCommande, produitCommande => produitCommande.produit)
-    produitCommandes: ProduitCommande[];
 
     @ManyToMany(() => Collection, (collection) => collection.products)
     collections: Collection

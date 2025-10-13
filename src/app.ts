@@ -17,10 +17,8 @@ import { tagsRoutes } from "./modules/gestiondesfaqs/route/tag.route";
 import { aproposRoutes } from "./modules/gestiondesparametres/route/apropos.route";
 import { categorieInfosRoutes } from "./modules/gestiondesparametres/route/categorieInfo.route";
 import { parametresRoutes } from "./modules/gestiondesparametres/route/parametre.route";
-import { distancesRoutes } from "./modules/gestiondespoids/route/distance.route";
-import { intervallePoidsRoutes } from "./modules/gestiondespoids/route/intervallePoids.route";
 import { authentication } from "./modules/gestiondesutilisateurs/route/auth.route";
-import { montantsRoutes } from "./modules/gestiondespoids/route/montant.route";
+
 import { rolesRoutes } from "./modules/gestiondesutilisateurs/route/role.route";
 import { userRoutes } from "./modules/gestiondesutilisateurs/route/user.route";
 import { permissionsRoutes } from "./modules/gestiondesutilisateurs/route/permission.route";
@@ -32,29 +30,13 @@ import { modelsRoutes } from "./modules/gestiondesproduits/route/model.route";
 import { poidsRoutes } from "./modules/gestiondesproduits/route/poids.route";
 import { taillesRoutes } from "./modules/gestiondesproduits/route/taille.route";
 import { promotionsRoutes } from "./modules/gestiondesproduits/route/promotion.route";
-import { contactsRoutes } from "./modules/gestiondescontactsSMS/route/contact.route";
-import { alaUneRoutes } from "./modules/gestiondesarticles/route/aLaUne.route";
-import { marchandsRoutes } from "./modules/gestiondesmarchands/routes/marchand.route";
-import { secteurActivitesRoutes } from "./modules/gestiondesmarchands/routes/secteuractivite.route";
-import { commandesRoutes } from "./modules/gestiondescommandes/routes/commande.route";
-import { adressesLivraisonRoutes } from "./modules/gestiondescommandes/routes/adresselivraison.route";
-import { clientsRoutes } from "./modules/gestiondescommandes/routes/client.route";
-import { couponsRoutes } from "./modules/gestiondescommandes/routes/coupon.route";
-import { modeslivraisonRoutes } from "./modules/gestiondescommandes/routes/modelivraison.route";
-import { moyensPaiementRoutes } from "./modules/gestiondescommandes/routes/moyenpaiement.route";
 import { produitsRoutes } from "./modules/gestiondesproduits/route/produit.route";
 import { collectionsRoutes } from "./modules/gestiondesproduits/route/collection.route";
-import { contratsRoutes } from "./modules/gestiondescontrats/route/contrat.route";
-import { statutCommandesRoutes } from "./modules/gestiondescommandes/routes/statutCommande.route";
-import { suiviCommandesRoutes } from "./modules/gestiondescommandes/routes/suiviCommande.route";
-import { communesRoutes } from "./modules/gestiondeszones/route/commune.route";
-import { infoFooterRoutes } from "./modules/gestiondescontactsSMS/route/infoFooter.route";
-import { paiementsRoutes } from "./modules/gestiondescommandes/routes/paiement.route";
+
+
 import { avisRoutes } from "./modules/gestiondesproduits/route/avis.route";
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
-import { newslettersRoutes } from "./modules/gestiondesnewsletters/routes/newsletters.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
-import { isAuthenticated } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
 
 require("dotenv").config();
@@ -188,13 +170,6 @@ categorieInfosRoutes(app);
 //parametre
 parametresRoutes(app);
 
-//distance
-distancesRoutes(app);
-
-//intervallePoids
-intervallePoidsRoutes(app);
-
-montantsRoutes(app);
 
 rolesRoutes(app);
 
@@ -206,56 +181,8 @@ journalRoutes(app);
 
 //promotion
 promotionsRoutes(app);
-
-//contact
-contactsRoutes(app);
-
-//alaune
-alaUneRoutes(app);
-
-//marchand
-marchandsRoutes(app);
-
-//secteurActivite
-secteurActivitesRoutes(app);
-
-//commandes
-commandesRoutes(app);
-
-//paiement
-paiementsRoutes(app);
-
-//adresseLivraison
-adressesLivraisonRoutes(app);
-
-//client
-clientsRoutes(app);
-
-//coupon
-couponsRoutes(app);
-
-//modeLivraison
-modeslivraisonRoutes(app);
-
-//moyenPaiement
-moyensPaiementRoutes(app);
-
 //Pays
 paysRoutes(app);
-
-//newsletters
-newslettersRoutes(app);
-
-contratsRoutes(app);
-
-statutCommandesRoutes(app);
-
-suiviCommandesRoutes(app);
-
-communesRoutes(app);
-
-infoFooterRoutes(app);
-
 avisRoutes(app);
 
 //Autorisation des entêtes

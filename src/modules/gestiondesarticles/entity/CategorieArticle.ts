@@ -2,7 +2,7 @@ import { IsNotEmpty } from "class-validator";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn } from "typeorm";
 import { Media } from "./Media";
 import { Article } from "./Article";
-import { Contact } from "../../gestiondescontactsSMS/entity/Contact";
+
 
 
 @Entity()
@@ -48,9 +48,6 @@ export class CategorieArticle{
 
     @OneToMany(()=>CategorieArticle, (categorieArticle)=>categorieArticle.categorieArticle)
     sousCategorieArticles:CategorieArticle[]
-    
-    @OneToMany(() => Contact, (contact) => contact.categorieArticle)
-    contacts: Contact[]
     
     @CreateDateColumn()
     createdAt:Timestamp

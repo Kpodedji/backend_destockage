@@ -12,7 +12,7 @@ import { Categorie } from "../entity/Categorie";
 import { Marque } from "../entity/Marque";
 import { Collection } from './../entity/Collection';
 import { User } from "../../gestiondesutilisateurs/entity/user.entity";
-import { Contrat } from "../../gestiondescontrats/entity/Contrat";
+// import { Contrat } from "../../gestiondescontrats/entity/Contrat";
 import { decryptage, deleteFile } from "../../../configs/function";
 import {ProduitCategorie} from "../entity/ProduitCategorie";
 import { preserveBooleanProperties } from "../../function.ts/boolean";
@@ -126,146 +126,6 @@ export const updateProduit = async (req: Request, res: Response) => {
 
 }
 
-export const createProduit = async (req: Request, res: Response) => {
-    try {
-        if (req["files"]) {
-            for (let i in req["files"]) {
-                req.body[i] = req["files"][i][0].originalname;
-            }
-        }
-
-        let lesfichiers: any[] = [];
-        if (req["files"]["autreFichier[]"] && req["files"]["autreFichier[]"].length > 0) {
-            lesfichiers = req["files"]["autreFichier[]"];
-        }
-
-        const userRepository = myDataSource.getRepository(User);
-        const contratRepository = myDataSource.getRepository(Contrat);
-        const produitRepository = myDataSource.getRepository(Produit);
-        // const { userId } = req.body;
-        const boolMarchand = req.body.estMarchand === "true";
-
-        if (boolMarchand) {
-            const userConnecte = await userRepository.findOne({
-                where: { id: req.body.userCreation },
-                relations: ["marchand"]
-            });
-
-            if (!userConnecte) {
-                return res.status(404).json({ message: "Utilisateur non trouvé." });
-            }
-
-            if (!userConnecte.estMarchand) {
-                return res.status(403).json({ message: "Cet utilisateur n'est pas un marchand." });
-            }
-
-            const marchandId = userConnecte.marchand.id;
-            const contrat = await contratRepository.findOne({
-                where: { marchand: { id: marchandId } }
-            });
-
-            if (!contrat) {
-                return res.status(404).json({ message: "Contrat non trouvé pour ce marchand." });
-            }
-
-            const produitMax = contrat.produitMax;
-            const produitCount = await produitRepository.count({
-                where: { marchand: { id: marchandId } }
-            });
-
-            if (produitCount >= produitMax) {
-                return res.status(400).json({
-                    message: `Le nombre maximal de produit (${produitMax}) a été atteint.`
-                });
-            }
-        }
-
-        const produit = myDataSource.getRepository(Produit).create(req.body);
-        const errors = await validate(produit);
-        if (errors.length > 0) {
-            const message = errors.map(error => Object.values(error.constraints || {}).join(', ')).join(', ');
-            return generateServerErrorCode(res, 400, errors, message);
-        }
-
-        // let prod: Produit | null = null;
-        var prod: any = null;
-
-        await myDataSource.manager.transaction(async (transactionalEntityManager) => {
-            prod = await transactionalEntityManager.getRepository(Produit).save(produit);
-            if (req["files"]["urlImage"]) {
-                const file = req["files"]["urlImage"][0];
-                const fmedia = new Media();
-                fmedia.produit = prod;
-                fmedia.fproduit = prod;
-                fmedia.name = file.originalname;
-                fmedia.ext = file.originalname.split(".").pop();
-                fmedia.formats = file.mimetype;
-                fmedia.mime = file.mimetype;
-                fmedia.type = "Image";
-                fmedia.size = file.size;
-                fmedia.description = file.filename;
-                fmedia.url = file.path;
-                await transactionalEntityManager.getRepository(Media).save(fmedia);
-            }
-
-            const lesMedias: Media[] = [];
-            for (let fil of lesfichiers) {
-                let type = "Autre";
-                const fileExtension = fil.originalname.split('.').pop().toLowerCase();
-                if (["jpg", "jpeg", "png", "gif", "bmp", "svg", "tiff", "webp", "ico", "psd"].includes(fileExtension)) {
-                    type = "Image";
-                } else if (["mp3", "wav", "flac", "aac", "ogg", "m4a", "wma", "aiff", "ape", "midi"].includes(fileExtension)) {
-                    type = "Audio";
-                } else if (["mp4", "avi", "mkv", "mov", "wmv", "flv", "webm", "mpeg", "m4v", "3gp"].includes(fileExtension)) {
-                    type = "Vidéo";
-                } else if (["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp"].includes(fileExtension)) {
-                    type = "Document";
-                }
-                const media = new Media();
-                media.produit = prod;
-                media.name = fil.originalname;
-                media.ext = fileExtension;
-                media.formats = fil.mimetype;
-                media.mime = fil.mimetype;
-                media.type = type;
-                media.size = fil.size;
-                media.description = fil.filename;
-                media.url = fil.path;
-                lesMedias.push(media);
-            }
-
-            await transactionalEntityManager.getRepository(Media).save(lesMedias);
-
-            if (req.body.categories && Array.isArray(req.body.categories) && req.body.categories.length > 0) {
-                const insertProductCategoriesQuery = `
-                    INSERT INTO product_categories (produitId, categorieId)
-                    VALUES ${req.body.categories.map((categorieId: number) => `(${prod.id}, ${categorieId})`).join(', ')};
-                `;
-                await transactionalEntityManager.query(insertProductCategoriesQuery);
-            }
-            if (req.body.marque) {
-                const insertProductMarqueQuery = `
-                    INSERT INTO products_brands (produitId, marqueId)
-                    VALUES (${prod.id}, ${req.body.marque})
-                `;
-                await transactionalEntityManager.query(insertProductMarqueQuery);
-            }
-        });
-
-        const message = `Le produit a bien été créé.`;
-        return success(res, 201, prod, message);
-    } catch (error) {
-        if (error instanceof ValidationError) {
-            return generateServerErrorCode(res, 400, error, 'Ce produit existe déjà');
-        }
-        if (error.code === "ER_DUP_ENTRY") {
-            return generateServerErrorCode(res, 400, error, 'Ce produit existe déjà');
-        }
-        const message = `Le produit n'a pas pu être ajouté. Réessayez dans quelques instants.`;
-        return generateServerErrorCode(res, 500, error, message);
-    }
-};
-
 export const getAllProduit = async (req: Request, res: Response) => {
     const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Produit);
     const userId = req.headers['userid'];
@@ -295,10 +155,6 @@ export const getAllProduit = async (req: Request, res: Response) => {
             .leftJoinAndSelect("produit.marchand", "marchand")
             .leftJoinAndSelect("produit.collections", "collections")
             .where("produit.deletedAt IS NULL");
-
-        if (userConnecte.estMarchand) {
-            reque.andWhere("produit.marchandId = :marchandId", { marchandId: userConnecte.marchand.id });
-        }
 
         if (searchQueries.length > 0) {
             reque.andWhere(new Brackets(qb => {
@@ -489,28 +345,6 @@ export const getShopProduits = async (req: Request, res: Response) => {
         })
 };
 
-export const MiseAjour = async (req: Request, res: Response) => {
-    try {
-        const liste = await fetchProducts(req, res);
-        if (liste.length > 0) {
-            var lesMedias = [];
-            var idproduits = [];
-            var editproduits: Produit[];
-            for (var prod of liste) {
-                if (prod.marchand) {
-                    prod.vendor = (prod.marchand.raisonSocial) ? prod.marchand.raisonSocial : prod.marchand.nom + prod.marchand.prenom;
-                    editproduits.push(prod);
-                }
-            }
-            await myDataSource.getRepository(Produit).save(editproduits);
-        }
-        return res.status(200).json(liste)
-    } catch (error) {
-        const message = `La liste de boutique n'a pas pu être récupérée. Réessayez dans quelques instants.`
-        //res.status(500).json({ message, data: error })
-        return generateServerErrorCode(res, 500, error, message)
-    }
-};
 
 export const countProduits = async (req: Request, res: Response) => {
     await myDataSource.getRepository(Produit).countBy({
@@ -600,7 +434,6 @@ export const getProductsByCategory = async (req: Request, res: Response) => {
                 couleur: true,
                 taille: true,
                 collections: true,
-                marchand: true,
                 images: true,
                 thumbnail: true
             }
@@ -632,9 +465,6 @@ export const getProductsById = async (req: Request, res: Response) => {
             couleur: true,
             taille: true,
             collections: true,
-            marchand: {
-                secteurActivite: true,
-            },
             images: true,
             thumbnail: true
         },
@@ -665,7 +495,7 @@ export const getProduit = async (req: Request, res: Response) => {
             couleur: true,
             taille: true,
             collections: true,
-            marchand: true,
+        
             images: true,
             thumbnail: true,
             avis: true

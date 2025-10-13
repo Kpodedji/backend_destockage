@@ -17,9 +17,6 @@ import { ValidationError, validate } from "class-validator";
 // import { replaceAndSend } from "../../gestiondesnotifications/controller/envoieSMS";
 // import { password } from './../../gestiondesabonnets/controller/abonne.controller';
 import { Role } from "./../entity/role.entity";
-import { Client } from "../../gestiondescommandes/entity/Client";
-import { mailConfirm } from "../../gestiondescontactsSMS/controller/envoieMail";
-
 //const client = twilio(process.env.TWILIO_SID, process.env.TWILIO_AUTH_TOKEN)
 
 export const Register = async (req: Request, res: Response) => {
@@ -125,7 +122,7 @@ export const verifyMailAdress = async (req: Request, res: Response) => {
             "httpS://boutique.nostests.com/account/register?confirmation=" +
             newToken,
         };
-        mailConfirm(data);
+      
       //FIN
 
       return generateServerErrorCode(
@@ -213,118 +210,6 @@ export const verifyMailAdress = async (req: Request, res: Response) => {
 //     }
 // };
 
-export const RegisterClient = async (req: Request, res: Response) => {
-  try {
-    const { nomComplet, telephone, email, password } = req.body;
-    if (!nomComplet || !telephone || !email || !password) {
-      return generateServerErrorCode(
-        res,
-        400,
-        "",
-        "Tous les champs obligatoires ne sont pas renseignés"
-      );
-    }
-    // const userExiste = await myDataSource.getRepository(User).findOne({
-    //     where: { email: email }
-    // });
-    const ent = myDataSource.getRepository(User).create(req.body);
-    const errors = await validate(ent);
-    if (errors.length > 0) {
-        const message = validateMessage(errors);
-        return generateServerErrorCode(res,400,errors,message)
-    }
-
-    const userExiste = await myDataSource
-      .getRepository(User)
-      .createQueryBuilder("user")
-      .where("user.email = :email", { email })
-      .orWhere("user.telephone = :telephone", { telephone })
-      .getOne();
-
-    const role = await myDataSource.getRepository(Role).findOne({
-      where: { id: 6 },
-    });
-
-
-    if (userExiste) {
-      return generateServerErrorCode(res, 400, "", "Vous avez déjà un compte");
-    }
-
-    const hashedPassword = password;
-    // const hashedPassword = await bcryptjs.hash(password, 12);
-
-    await myDataSource.manager
-      .transaction(async (transactionalEntityManager) => {
-        const user = transactionalEntityManager.getRepository(User).create({
-          nomComplet,
-          telephone,
-          email,
-          password: hashedPassword,
-          role: role,
-          tokenVerifyMail: Array(3).fill(0).map(() => Math.random().toString(36).substring(2)).join('') + Date.now().toString(36),
-          // tokenVerifyMail: Math.random().toString(36).substring(2, 15),
-          createdTokenVerifyMail: new Date(),
-        });
-
-        console.log("User à sauvegarder:", user);
-        await transactionalEntityManager.getRepository(User).save(user);
-        console.log("User sauvegardé:", user);
-
-        const client = transactionalEntityManager.getRepository(Client).create({
-          nomComplet: user.nomComplet,
-          telephone: user.telephone,
-          email: user.email,
-          user: user,
-        });
-
-        console.log("Client à sauvegarder:", client);
-        await transactionalEntityManager.getRepository(Client).save(client);
-        console.log("Client sauvegardé:", client);
-
-        user.client = client;
-        await transactionalEntityManager.getRepository(User).save(user);
-        console.log("User mis à jour avec clientId:", user);
-
-        //envoie de mail
-        const data = {
-          client: client.nomComplet,
-          subject: "Confirmation d'adresse mail",
-          email: client.email,
-          url:
-            // "http://localhost:4002/account/register?confirmation=" +
-            "httpS://boutique.laposte.bj/account/register?confirmation=" +
-            user.tokenVerifyMail,
-        };
-        mailConfirm(data);
-        // return
-        const message = "Operation effectuéer avec succès!";
-        return { message };
-        // return { user, client };
-      })
-      .then((result) => {
-        console.log("Transaction réussie, résultat:", result);
-        return success(res, 201, result, "Le compte a été créé avec succès");
-      })
-      .catch((error) => {
-        console.error("Erreur lors de la transaction:", error);
-        return generateServerErrorCode(
-          res,
-          500,
-          "",
-          "Le compte n'a pas été créé. Réessayez dans quelques instants."
-        );
-      });
-  } catch (error) {
-    console.error("Erreur hors transaction:", error);
-    return generateServerErrorCode(
-      res,
-      500,
-      "",
-      "Le compte n'a pas été créé. Réessayez dans quelques instants."
-    );
-  }
-};
-
 // export const LoginMarchand = async (req: Request, res: Response) => {
 //     try {
 //         if(!req.body.email || !req.body.password) {
@@ -361,101 +246,6 @@ export const RegisterClient = async (req: Request, res: Response) => {
 //     }
 // }
 
-export const LoginClient = async (req: Request, res: Response) => {
-  try {
-    // console.log("Avant vérification", req.body);
-    if (!req.body.email || !req.body.password) {
-      const message = "L'email et le mot de passe sont obligatoires";
-      return generateServerErrorCode(res, 400, "errors", message);
-    }
-
-    const user = await myDataSource
-      .getRepository(User)
-      .createQueryBuilder("user")
-      .leftJoinAndSelect("user.client", "client")
-      .where("user.email = :email", { email: req.body.email })
-      .getOne();
-    console.log("User", user);
-
-    if (!user) {
-      console.log("User incorrecte");
-      return generateServerErrorCode(
-        res,
-        400,
-        "Informations incorrectes",
-        "Les informations d'identification sont invalides"
-      );
-    }
-
-    console.log(user.mailIsVerifiy);
-
-    if (!user.mailIsVerifiy) {
-      return generateServerErrorCode(
-        res,
-        400,
-        "Compte non activé",
-        "Veuillez vérifier votre boîte mail afin de valider votre compte"
-      );
-    }
-
-    const passwordMatch = await bcryptjs.compare(
-      req.body.password,
-      user.password
-    );
-
-    if (!passwordMatch) {
-      console.log("Password incorrecte");
-      return generateServerErrorCode(
-        res,
-        400,
-        "Informations incorrectes",
-        "Les informations d'identification sont invalides"
-      );
-    }
-
-    console.log("Avant token");
-    const accessToken = sign(
-      { userId: user.id, clientId : user.client.id, userType: "Client" },
-      config.jwt.accessToken
-    );
-    const refreshToken = sign(
-      { userId: user.id, clientId : user.client.id, userType: "Client" },
-      config.jwt.refreshToken
-    );
-    console.log("Après token");
-
-    const { password, ...userData } = user;
-    console.log("Après user", user);
-
-    const _userData = {
-      id: user.id,
-      nomComplet: user.nomComplet,
-      telephone: user.telephone,
-      email: user.email,
-      sexe: user.sexe,
-      client: {
-        id: user.client?.id || null
-      }
-    };
-
-    const responseData = {
-      user: _userData,
-      token: accessToken,
-      refreshToken,
-    };
-    console.log("Response data", responseData);
-
-    return success(
-      res,
-      200,
-      responseData,
-      "L'authentification a été faite avec succès"
-    );
-  } catch (error) {
-    const message = `Réessayez dans quelques instants.`;
-    return generateServerErrorCode(res, 500, error, message);
-  }
-};
 
 export const RegisterAbonner = async (req: Request, res: Response) => {
   try {

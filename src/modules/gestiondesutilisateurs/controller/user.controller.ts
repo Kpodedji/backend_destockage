@@ -7,14 +7,13 @@ import { ValidationError, validate } from 'class-validator';
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
 import { Brackets } from "typeorm";
 import { checkRelationsOneToMany } from "../../../configs/checkRelationsOneToManyBeforDelete";
-import { Contrat } from "../../gestiondescontrats/entity/Contrat";
-import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
-import { Commune } from "../../gestiondeszones/entity/Communes";
-import { convertStringToBoolean } from "../../function.ts/function";
+// import { Contrat } from "../../gestiondescontrats/entity/Contrat";
+// import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
+
 
 export const createUser = async (req: Request, res: Response) => {
     const userRepository = myDataSource.getRepository(User);
-    const contratRepository = myDataSource.getRepository(Contrat);
+    // const contratRepository = myDataSource.getRepository(Contrat);
 
     const { userId, estMarchand, telephone, communes, nomComplet } = req.body;
     console.log('Req body', req.body)
@@ -73,39 +72,39 @@ export const createUser = async (req: Request, res: Response) => {
                 return res.status(403).json({ message: "Cet utilisateur n'est pas un marchand." });
             }
 
-            const marchandId = userConnecte.marchand.id;
-            const contrat = await contratRepository.findOne({ 
-                where: { marchand: { id: marchandId } } 
-            });
+            // const marchandId = userConnecte.marchand.id;
+            // const contrat = await contratRepository.findOne({ 
+            //     where: { marchand: { id: marchandId } } 
+            // });
 
-            if (!contrat) {
-                return res.status(404).json({ message: "Contrat non trouvé pour ce marchand." });
-            }
+            // if (!contrat) {
+            //     return res.status(404).json({ message: "Contrat non trouvé pour ce marchand." });
+            // }
 
-            const userMax = contrat.userMax;
-            const userCount = await userRepository.count({ 
-                where: { user: { id: userId } } 
-            });
+            // const userMax = contrat.userMax;
+            // const userCount = await userRepository.count({ 
+            //     where: { user: { id: userId } } 
+            // });
 
-            if (userCount >= userMax) {
-                return res.status(400).json({ 
-                    message: `Le nombre maximal d'utilisateurs (${userMax}) a été atteint.` 
-                });
-            }
+            // if (userCount >= userMax) {
+            //     return res.status(400).json({ 
+            //         message: `Le nombre maximal d'utilisateurs (${userMax}) a été atteint.` 
+            //     });
+            // }
 
-            console.log('New user', req.body)
+            // console.log('New user', req.body)
 
-            const newUser = userRepository.create({
-                ...req.body,
-                marchand: userConnecte.marchand,
-                user: userConnecte,
-                codeMarchand: userConnecte.marchand.codeMarchand 
-            });
+            // const newUser = userRepository.create({
+            //     ...req.body,
+            //     marchand: userConnecte.marchand,
+            //     user: userConnecte,
+            //     codeMarchand: userConnecte.marchand.codeMarchand 
+            // });
 
-            console.log('New user', newUser)
-            await userRepository.save(newUser);
-            const message = `L'utilisateur ${req.body.nomComplet} a bien été créé.`;
-            return success(res, 201, newUser, message);
+            // console.log('New user', newUser)
+            // await userRepository.save(newUser);
+            // const message = `L'utilisateur ${req.body.nomComplet} a bien été créé.`;
+            // return success(res, 201, newUser, message);
             // return res.status(201).json({ 
             //     message: "Utilisateur créé avec succès.", 
             //     user: newUser 
@@ -120,41 +119,41 @@ export const createUser = async (req: Request, res: Response) => {
     }
 };
 
-export const maxUser = async (req: Request, res: Response) => {
-    const userRepository = myDataSource.getRepository(User);
-    const contratRepository = myDataSource.getRepository(Contrat);
-    const userId = req.headers['userid'];
+// export const maxUser = async (req: Request, res: Response) => {
+//     const userRepository = myDataSource.getRepository(User);
+    // const contratRepository = myDataSource.getRepository(Contrat);
+    // const userId = req.headers['userid'];
 
-    try {
-        const userConnecte = await userRepository.findOne({ 
-            where: { id: parseInt(userId as string) }, 
-            relations: ["marchand"] 
-        });
+    // try {
+    //     const userConnecte = await userRepository.findOne({ 
+    //         where: { id: parseInt(userId as string) }, 
+    //         relations: ["marchand"] 
+    //     });
         
-        const marchandId = userConnecte.marchand.id;
-        const contrat = await contratRepository.findOne({ 
-            where: { marchand: { id: marchandId } } 
-        });
+    //     const marchandId = userConnecte.marchand.id;
+        // const contrat = await contratRepository.findOne({ 
+        //     where: { marchand: { id: marchandId } } 
+        // });
     
-        if (!contrat) {
-            return res.status(404).json({ message: "Contrat non trouvé pour ce marchand." });
-        }
+        // if (!contrat) {
+        //     return res.status(404).json({ message: "Contrat non trouvé pour ce marchand." });
+        // }
     
-        const userMax = contrat.userMax;
-        const userCount = await userRepository.count({ 
-            where: { marchand: { id: marchandId } } 
-        });
+        // const userMax = contrat.userMax;
+    //     const userCount = await userRepository.count({ 
+    //         where: { marchand: { id: marchandId } } 
+    //     });
     
-        const message = ""
-        return success(res, 201, {userCount,userMax}, message);
-    } catch (error) {
-        return res.status(500).json({ 
-            message: "Erreur lors de la récupération du nombre maximum d'utilisateurs.", 
-            error: error.message 
-        });
-    }
+    //     const message = ""
+    //     return success(res, 201, {userCount,userMax}, message);
+    // } catch (error) {
+    //     return res.status(500).json({ 
+    //         message: "Erreur lors de la récupération du nombre maximum d'utilisateurs.", 
+    //         error: error.message 
+    //     });
+    // }
     
-};
+// };
 
 export const getAllUsers = async (req: Request, res: Response) => {
     const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, User);
@@ -180,10 +179,6 @@ export const getAllUsers = async (req: Request, res: Response) => {
             .leftJoinAndSelect("user.role", "Role")
             .leftJoinAndSelect('user.marchand', 'Marchand')
             .where("user.deletedAt IS NULL");
-
-        if (userConnecte.estMarchand) {
-            reque.andWhere("user.marchandId = :marchandId", { marchandId: userConnecte.marchand.id });
-        }
 
         if (searchQueries.length > 0) {
             reque.andWhere(new Brackets(qb => {

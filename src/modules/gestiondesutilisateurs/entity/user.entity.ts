@@ -20,13 +20,13 @@ import bcryptjs = require("bcryptjs");
 
 import { IsEmail, IsNotEmpty, IsStrongPassword, Length, Min } from "class-validator";
 import { Article } from "../../gestiondesarticles/entity/Article";
-import { Contrat } from "../../gestiondescontrats/entity/Contrat";
+// import { Contrat } from "../../gestiondescontrats/entity/Contrat";
 // import { Bureau } from "../../gestiondesagences/entity/Bureau";
 // import { Abonne } from "../../gestiondesabonnets/entity/Abonne";
-import { Client } from "../../gestiondescommandes/entity/Client";
-import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
-import { Commune } from "../../gestiondeszones/entity/Communes";
-import { Commande } from "../../gestiondescommandes/entity/commande";
+// import { Client } from "../../gestiondescommandes/entity/Client";
+// import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
+// import { Commune } from "../../gestiondeszones/entity/Communes";
+// import { Commande } from "../../gestiondescommandes/entity/commande";
 import { ContactUser } from "./ContactUser";
 @Entity()
 export class User {
@@ -89,9 +89,9 @@ export class User {
   // @OneToMany(() => Contrat, contrat => contrat.user)
   // contrats: Contrat[];
 
-  @OneToOne(() => Client)
-  @JoinColumn()
-  client: Client;
+  // @OneToOne(() => Client)
+  // @JoinColumn()
+  // client: Client;
 
   @Column({ default: false })
   estMarchand: boolean;
@@ -102,15 +102,15 @@ export class User {
   @Column({ nullable: true })
   codeMarchand: string;
 
-  @ManyToOne(() => Marchand, (marchand) => marchand.users)
-  marchand: Marchand;
+  // @ManyToOne(() => Marchand, (marchand) => marchand.users)
+  // marchand: Marchand;
 
-  @ManyToMany(() => Commune, (commune) => commune.users)
-  @JoinTable({ name: "zone_couverture" })
-  communes: Commune[];
+  // @ManyToMany(() => Commune, (commune) => commune.users)
+  // @JoinTable({ name: "zone_couverture" })
+  // communes: Commune[];
 
-  @ManyToMany(() => Commande, (commande) => commande.users)
-  commande: Commande[];
+  // @ManyToMany(() => Commande, (commande) => commande.users)
+  // commande: Commande[];
 
   @ManyToOne(() => User, (user) => user.users)
   user: User;

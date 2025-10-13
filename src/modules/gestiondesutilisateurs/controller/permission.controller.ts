@@ -145,10 +145,6 @@ export const getAllPermissions = async (req: Request, res: Response) => {
             .leftJoinAndSelect("rolePermissions.role", "role")
             .where("permission.deletedAt IS NULL");
 
-        if (userConnecte.estMarchand) {
-            query.andWhere("rolePermissions.roleId IN (SELECT role.id FROM Role role WHERE role.marchandId = :marchandId)", { marchandId: userConnecte.marchand.id });
-        }
-
         if (searchQueries.length > 0) {
             query.andWhere(new Brackets(qb => {
                 qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` });

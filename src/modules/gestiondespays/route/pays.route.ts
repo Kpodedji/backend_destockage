@@ -1,7 +1,6 @@
 import * as express from "express";
 import {
   getAllPays,
-  getAllPaysTarif,
   getPays,
   updatePays,
 } from "../controller/pays.controller";

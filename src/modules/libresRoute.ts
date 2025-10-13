@@ -18,7 +18,6 @@ import {
   getProduit,
   getShopProduits,
   getSimilarProduct,
-  MiseAjour,
 } from "./gestiondesproduits/controller/produit.controller";
 import { getAllCouleur } from "./gestiondesproduits/controller/couleur.controller";
 import { getAllMarque } from "./gestiondesproduits/controller/marque.controller";
@@ -27,7 +26,6 @@ import { getAllPoids } from "./gestiondesproduits/controller/poids.controller";
 import { getAllTaille } from "./gestiondesproduits/controller/taille.controller";
 import { getAllCollection } from "./gestiondesproduits/controller/collection.controller";
 import {
-  countVisiteur,
   getAllAlaUne,
   getNbVisiteurs,
 } from "./gestiondesarticles/controller/alaUne.controller";
@@ -53,7 +51,7 @@ import {
   getFaqByTag,
   getFaqByTagOnly,
 } from "./gestiondesfaqs/controller/faq.controller";
-import { createContact } from "./gestiondescontactsSMS/controller/contact.controller";
+
 import { getAllParametres } from "./gestiondesparametres/controller/parametre.controller";
 import {
   getAllFaqTag,
@@ -67,14 +65,6 @@ import {
   getAllCommune,
   getAllCommune2,
 } from "./gestiondeszones/controller/commune.controller";
-import { getAdressesLivraisonByUser } from "./gestiondescommandes/controller/adresselivraison.controller";
-import { createCommande } from "./gestiondescommandes/controller/commande.controller";
-import { getAllModeLivraison } from "./gestiondescommandes/controller/modelivraison.controller";
-import { getAllSuiviCommandeByCommandeRef } from "./gestiondescommandes/controller/suiviCommande.controller";
-import { getDistanceByType } from "./gestiondespoids/controller/distance.controller";
-import { montantEstimation } from "./gestiondespoids/controller/montant.controller";
-import { getAllCategorieFaq } from "./gestiondesfaqs/controller/categorieFaq.controller";
-import { getAllIntervallePoidsDistance } from "./gestiondespoids/controller/intervallePoids.controller";
 import { verifyMailAdress } from "./gestiondesutilisateurs/controller/auth.controller";
 import { createNewsletters } from "./gestiondesnewsletters/controller/newsletters.controller";
 import { createContactUser, getAllContactsUser } from "./gestiondesutilisateurs/controller/contactUser.controller";
@@ -91,7 +81,7 @@ export const LibreRoutes = (router: express.Router) => {
   router.get("/api/produits", getAllProduit);
   router.get("/api/products", getShopProduits);
   router.get("/api/products/count", countProduits);
-  router.get("/api/products/miseajour", MiseAjour);
+
   router.get("/api/products/collections", getCollectionsBySlugs);
   router.get("/api/brands", getBrands);
   router.get("/api/similar-product/:idProduit", getSimilarProduct);
@@ -113,8 +103,7 @@ export const LibreRoutes = (router: express.Router) => {
   //##### REFONTE #####
   //AlaUne
   router.get("/api/alaUnes", getAllAlaUne);
-  router.get("/api/distance/type/:id", getDistanceByType);
-  router.post("/api/montantEstimations", montantEstimation);
+
 
   // router.post("/api/create/contact/user",createContactUser)
   // router.get("/api/create/contact/user",getAllContactsUser)
@@ -134,7 +123,7 @@ export const LibreRoutes = (router: express.Router) => {
   router.get("/api/tagforfaqs/:id", getFaqByTagOnly);
   router.get("/api/categories/faqs/:id", getFaqByCat);
   router.get("/api/tags/faqs/:id", getFaqByTag);
-  router.get("/api/categorieFaqs", getAllCategorieFaq);
+
   router.get("/api/faqtags", getAllFaqTag);
   //A propos
   router.get("/api/apropos/statut/1", getAproposByStatus);
@@ -145,8 +134,7 @@ export const LibreRoutes = (router: express.Router) => {
   //tag
   router.get("/api/tags", getAllTag);
 
-  //Contact
-  router.post("/api/contacts", createContact);
+
 
   //Parametres
   router.get("/api/parametres", getAllParametres);
@@ -157,15 +145,7 @@ export const LibreRoutes = (router: express.Router) => {
   //commune
   router.get("/api/communes", getAllCommune);
   router.get("/api/communes2", getAllCommune2);
-  //commande
-  router.post("/api/commandes", createCommande);
-  //Mode de livraison
-  router.get("/api/modeslivraison", getAllModeLivraison);
-  // suivi de commande
-  router.get(
-    "/api/suiviCommandes/traking/:ref",
-    getAllSuiviCommandeByCommandeRef
-  );
+
 
   router.get("/api/paystarif", getAllPaysTarif);
 
@@ -174,13 +154,8 @@ export const LibreRoutes = (router: express.Router) => {
 
   router.post("/api/newsletters", createNewsletters);
 
-  router.get(
-    "/api/poidsDistanceMontants/:dtype/:ptype",
-    getAllIntervallePoidsDistance
-  );
 
-  // nb visiteur
-  router.post("/api/visitors", countVisiteur);
+
   router.get("/api/visiteurs", getNbVisiteurs);
 
   //verificatinon d'email

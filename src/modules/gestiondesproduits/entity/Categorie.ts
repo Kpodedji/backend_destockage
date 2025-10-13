@@ -6,8 +6,7 @@ import { ModeleCategorie } from "./ModeleCategorie";
 import { TailleCategorie } from "./TailleCategorie";
 import { PoidsCategorie } from "./PoidsCategorie";
 import { ProduitCategorie } from "./ProduitCategorie";
-import { Marchand } from "../../gestiondesmarchands/entity/Marchand";
-import { Contrat } from "../../gestiondescontrats/entity/Contrat";
+
 
 @Entity()
 export class Categorie{
@@ -73,10 +72,7 @@ export class Categorie{
     @OneToMany(() => PoidsCategorie, poidscategorie => poidscategorie.poids)
     poidscategories: PoidsCategorie[];
 
-    @ManyToMany(() => Contrat, (contrat) => contrat.categories)
-    contrats: Contrat[]
-
-
+ 
     @CreateDateColumn()
     createdAt:Timestamp
     
