@@ -35,6 +35,7 @@ import { avisRoutes } from "./modules/gestiondesproduits/route/avis.route";
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
+import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 
 require("dotenv").config();
 
@@ -182,6 +183,9 @@ promotionsRoutes(app);
 paysRoutes(app);
 avisRoutes(app);
 
+//Menu
+MenuRoutes(app);
+
 //Autorisation des entêtes
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
@@ -195,6 +199,7 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.use("/api",MenuRoutes)
 
 /*
 app.use('/api/generationdata', generedatas);
