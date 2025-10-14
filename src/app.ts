@@ -5,7 +5,6 @@ import session from "express-session";
 
 // import * as express from "express";
 const express = require("express");
-
 import "dotenv/config";
 import { myDataSource } from "./configs/data-source";
 import { articlesRoutes } from "./modules/gestiondesarticles/route/article.route";
@@ -32,8 +31,6 @@ import { taillesRoutes } from "./modules/gestiondesproduits/route/taille.route";
 import { promotionsRoutes } from "./modules/gestiondesproduits/route/promotion.route";
 import { produitsRoutes } from "./modules/gestiondesproduits/route/produit.route";
 import { collectionsRoutes } from "./modules/gestiondesproduits/route/collection.route";
-
-
 import { avisRoutes } from "./modules/gestiondesproduits/route/avis.route";
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
