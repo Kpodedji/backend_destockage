@@ -51,7 +51,7 @@ export class Article{
     @Column({nullable:true})
     source:string
     
-    @Column({default:"LA POSTE DU BENIN",nullable:false})
+    @Column({default:"LA MAIRIE D'ADJOHOUN",nullable:false})
     auteur:string
 
     @Column({nullable:true})
@@ -94,4 +94,5 @@ export class Article{
 
     @DeleteDateColumn()
     deletedAt:Timestamp;
+
 }
