@@ -11,7 +11,21 @@ import { paginationAndRechercheInit } from "../../../configs/paginationAndRecher
 
 
 export const createMenu = async (req: Request, res: Response) => {
-    const menu = myDataSource.getRepository(Menu).create(req.body);
+    const menuRepo = myDataSource.getRepository(Menu);
+
+    const { titre, lien, icone, position, menus } = req.body;
+
+    const menu = menuRepo.create({
+    titre,
+    lien,
+    icone,
+    position,
+    menus: menus?.map((sm: any) => ({
+      titre: sm.titre,
+      lien: sm.lien,
+      position: sm.position,
+    })),
+  });
     const errors = await validate(menu)
     if (errors.length > 0) {
         const message = validateMessage(errors);
@@ -38,7 +52,11 @@ export const getAllMenu= async (req: Request, res: Response) => {
     const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Menu);
     let reque = await myDataSource.getRepository(Menu)
     .createQueryBuilder('menu')
-    .where("menu.deletedAt IS NULL");
+    .leftJoinAndSelect('menu.menus', 'subMenu') 
+    .orderBy('menu.position', 'ASC')
+    .addOrderBy('subMenu.position', 'ASC')
+    .where("menu.deletedAt IS NULL")
+    .andWhere('menu.menu IS NULL')
     if (searchQueries.length > 0) {
         reque.andWhere(new Brackets(qb => {
             qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` })

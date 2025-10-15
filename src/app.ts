@@ -26,7 +26,7 @@ import { journalRoutes } from "./modules/gestiondesutilisateurs/route/journal.ro
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
-import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
+// import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 
 require("dotenv").config();
 
@@ -46,6 +46,10 @@ myDataSource
 
 // create and setup express app
 const app = express();
+// app.use(cors({
+//   origin: "http://localhost:5173", // ton front Vue
+//   credentials: true,
+// }))
 app.use(express.json());
 
 //gestion des cookie
@@ -86,14 +90,14 @@ app.use(
 app.use("/uploads", express.static("uploads"));
 
 //Gestion des visiteurs
-app.use(
-  session({
-    secret: "disnelkey",
-    resave: false,
-    saveUninitialized: true,
-    cookie: { secure: false, maxAge: 60000 },
-  })
-);
+// app.use(
+//   session({
+//     secret: "disnelkey",
+//     resave: false,
+//     saveUninitialized: true,
+//     cookie: { secure: false, maxAge: 60000 },
+//   })
+// );
 
 
 
@@ -114,8 +118,8 @@ app.use(
 
 LibreRoutes(app);
 
-// authentication(app);
-// app.use(isAuthenticatedOne);
+authentication(app);
+//app.use(isAuthenticatedOne);*/
 
 
 //Articles
@@ -172,7 +176,7 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.use("/api",MenuRoutes)
+// app.use("/api",MenuRoutes)
 
 /*
 app.use('/api/generationdata', generedatas);

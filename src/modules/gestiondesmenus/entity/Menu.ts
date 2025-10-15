@@ -1,5 +1,5 @@
 import { IsNotEmpty } from "class-validator";
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, PrimaryGeneratedColumn, OneToMany,Timestamp, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, ManyToOne, JoinColumn,Entity, Unique,PrimaryGeneratedColumn, OneToMany,Timestamp, UpdateDateColumn } from "typeorm";
 import { Article } from "../../gestiondesarticles/entity/Article";
 
 @Entity()
@@ -23,6 +23,16 @@ export class Menu{
 
     @OneToMany(() => Article, (article) => article.menu)
     article: Article[]
+
+    @ManyToOne(()=>Menu, menu=>menu.menus)
+    @JoinColumn()
+    menu:Menu
+    
+    @OneToMany(() => Menu, (menu) => menu.menu, {
+    cascade: true, 
+    })
+    menus: Menu[];
+
     
     @CreateDateColumn()
     createdAt:Timestamp;

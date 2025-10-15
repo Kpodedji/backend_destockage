@@ -378,7 +378,6 @@ export const Login = async (req: Request, res: Response) => {
       .leftJoinAndSelect("user.role", "role")
       .leftJoinAndSelect("role.rolePermissions", "rolePermission")
       .leftJoinAndSelect("rolePermission.permission", "permission")
-      .leftJoinAndSelect("user.marchand", "marchand")
       // .leftJoinAndSelect("user.agence", "agence")
       .where("user.email = :email", { email: req.body.email })
       .getOne();
@@ -452,6 +451,7 @@ export const Login = async (req: Request, res: Response) => {
     // myDataSource.getRepository(JournalConnexion).save(journal);
     return success(res, 200, newdata, "L'authentification réussit");
   } catch (error) {
+    console.log("mon erreur", error);
     const message = `Réessayez dans quelques instants.`;
     return generateServerErrorCode(res, 500, error, message);
   }

@@ -181,7 +181,7 @@ export function paginationAndRechercheInit2(req, table){
     //initiation pour la pagination
     const page = parseInt(req.body.page as string) || 1;
     //const limit = parseInt(req.body.limit as string) || 10;
-    const limit =(parseInt(req.query.limit as string)==0)? 0 : parseInt(req.query.limit as string) || 10;
+    const limit =(parseInt(req.query.limit as string)==0)? 0 : parseInt(req.query.limit as string) || 100;
     const searchTerm = req.body.mot as string || '';
     const startIndex = (page - 1) * limit;
     let searchQueries = [];
