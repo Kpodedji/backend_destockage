@@ -26,7 +26,7 @@ import { journalRoutes } from "./modules/gestiondesutilisateurs/route/journal.ro
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
-// import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
+import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 
 require("dotenv").config();
 
@@ -66,7 +66,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: [
-  
+      "http://localhost:5173",
       "http://localhost:3006",
       "http://192.168.43.115:8080",
       "http://192.168.43.115:8080",
@@ -161,7 +161,7 @@ journalRoutes(app);
 paysRoutes(app);
 
 //Menu
-// MenuRoutes(app);
+MenuRoutes(app);
 
 //Autorisation des entêtes
 app.use((req, res, next) => {
