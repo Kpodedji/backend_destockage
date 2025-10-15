@@ -48,31 +48,61 @@ export const createMenu = async (req: Request, res: Response) => {
     })
 }
 
-export const getAllMenu= async (req: Request, res: Response) => {
-    const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Menu);
-    let reque = await myDataSource.getRepository(Menu)
-    .createQueryBuilder('menu')
-    .leftJoinAndSelect('menu.menus', 'subMenu') 
-    .orderBy('menu.position', 'ASC')
-    .addOrderBy('subMenu.position', 'ASC')
-    .where("menu.deletedAt IS NULL")
-    .andWhere('menu.menu IS NULL')
+// export const getAllMenu= async (req: Request, res: Response) => {
+//     const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Menu);
+//     let reque = await myDataSource.getRepository(Menu)
+//     .createQueryBuilder('menu')
+//     .leftJoinAndSelect('menu.menus', 'subMenu') 
+//     .orderBy('menu.position', 'ASC')
+//     .addOrderBy('subMenu.position', 'ASC')
+//     .where("menu.deletedAt IS NULL")
+//     .andWhere('menu.menu IS NULL')
+//     if (searchQueries.length > 0) {
+//         reque.andWhere(new Brackets(qb => {
+//             qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` })
+//         }));
+//     }
+//     reque.skip(startIndex)
+//     .take(limit)
+//     .getManyAndCount()
+//     .then(([data, totalElements]) => {
+//         const message = 'La liste des menus a bien été récupéré.';
+//         const totalPages = Math.ceil(totalElements / limit);
+//         return success(res,200,{data, totalPages, totalElements, limit}, message);
+//     }).catch(error => {
+//         const message = `La liste des menus n'a pas pu être récupéré. Réessayez dans quelques instants.`
+//         return generateServerErrorCode(res,500,error,message)
+//     })
+// };
+
+
+
+export const getAllMenu = async (req: Request, res: Response) => {
+    const { searchTerm, searchQueries } = paginationAndRechercheInit(req, Menu); 
+
+    const reque = await myDataSource.getRepository(Menu)
+        .createQueryBuilder('menu')
+        .leftJoinAndSelect('menu.menus', 'subMenu')
+        .orderBy('menu.position', 'ASC')
+        .addOrderBy('subMenu.position', 'ASC')
+        .where("menu.deletedAt IS NULL")
+        .andWhere('menu.menu IS NULL');
+
     if (searchQueries.length > 0) {
         reque.andWhere(new Brackets(qb => {
-            qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` })
+            qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` });
         }));
     }
-    reque.skip(startIndex)
-    .take(limit)
-    .getManyAndCount()
-    .then(([data, totalElements]) => {
-        const message = 'La liste des menus a bien été récupéré.';
-        const totalPages = Math.ceil(totalElements / limit);
-        return success(res,200,{data, totalPages, totalElements, limit}, message);
-    }).catch(error => {
-        const message = `La liste des menus n'a pas pu être récupéré. Réessayez dans quelques instants.`
-        return generateServerErrorCode(res,500,error,message)
-    })
+
+    reque.getMany() 
+        .then((data) => {
+            const message = 'La liste des menus a bien été récupérée.';
+            return success(res, 200, { data }, message);
+        })
+        .catch((error) => {
+            const message = `La liste des menus n'a pas pu être récupérée. Réessayez dans quelques instants.`;
+            return generateServerErrorCode(res, 500, error, message);
+        });
 };
 
 export const updateMenu = async (req: Request, res: Response) => {
