@@ -17,16 +17,14 @@ import { aproposRoutes } from "./modules/gestiondesparametres/route/apropos.rout
 import { categorieInfosRoutes } from "./modules/gestiondesparametres/route/categorieInfo.route";
 import { parametresRoutes } from "./modules/gestiondesparametres/route/parametre.route";
 import { authentication } from "./modules/gestiondesutilisateurs/route/auth.route";
-
 import { rolesRoutes } from "./modules/gestiondesutilisateurs/route/role.route";
 import { userRoutes } from "./modules/gestiondesutilisateurs/route/user.route";
 import { permissionsRoutes } from "./modules/gestiondesutilisateurs/route/permission.route";
 import { journalRoutes } from "./modules/gestiondesutilisateurs/route/journal.route";
-
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
-// import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
+import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 
 require("dotenv").config();
 
@@ -66,7 +64,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: [
-  
+      "http://localhost:5173",
       "http://localhost:3006",
       "http://192.168.43.115:8080",
       "http://192.168.43.115:8080",
@@ -176,7 +174,7 @@ app.use((req, res, next) => {
   }
   next();
 });
-// app.use("/api",MenuRoutes)
+app.use("/api",MenuRoutes)
 
 /*
 app.use('/api/generationdata', generedatas);
