@@ -55,6 +55,10 @@ myDataSource
 
 // create and setup express app
 const app = express();
+app.use(cors({
+  origin: "http://localhost:5173", // ton front Vue
+  credentials: true,
+}))
 app.use(express.json());
 
 //gestion des cookie
@@ -122,8 +126,8 @@ app.use(
 
 LibreRoutes(app);
 
-authentication(app);
-app.use(isAuthenticatedOne);
+/*authentication(app);
+app.use(isAuthenticatedOne);*/
 
 //categorie
 categoriesRoutes(app);
