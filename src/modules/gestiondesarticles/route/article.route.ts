@@ -6,7 +6,8 @@ import { deleteMedia } from '../controller/media.controller';
 import { multerErrorHandler } from '../../../configs/response';
 
 export  const articlesRoutes =  (router: express.Router) => {
-  router.post('/api/articles',checkPermission('AddArticle'), listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
+  router.post('/api/articles', listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
+  // router.post('/api/articles',checkPermission('AddArticle'), listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
   //router.get('/api/articles',checkPermission('ListArticle'), getAllArticle);
   
   //router.get('/api/tree/articles/:categorieId',checkPermission('ListTreeArticle'), getTreeArticle);

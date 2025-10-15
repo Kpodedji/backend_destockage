@@ -22,19 +22,11 @@ import { rolesRoutes } from "./modules/gestiondesutilisateurs/route/role.route";
 import { userRoutes } from "./modules/gestiondesutilisateurs/route/user.route";
 import { permissionsRoutes } from "./modules/gestiondesutilisateurs/route/permission.route";
 import { journalRoutes } from "./modules/gestiondesutilisateurs/route/journal.route";
-import { categoriesRoutes } from "./modules/gestiondesproduits/route/categorie.route";
-import { couleursRoutes } from "./modules/gestiondesproduits/route/couleur.route";
-import { marquesRoutes } from "./modules/gestiondesproduits/route/marque.route";
-import { modelsRoutes } from "./modules/gestiondesproduits/route/model.route";
-import { poidsRoutes } from "./modules/gestiondesproduits/route/poids.route";
-import { taillesRoutes } from "./modules/gestiondesproduits/route/taille.route";
-import { promotionsRoutes } from "./modules/gestiondesproduits/route/promotion.route";
-import { produitsRoutes } from "./modules/gestiondesproduits/route/produit.route";
-import { collectionsRoutes } from "./modules/gestiondesproduits/route/collection.route";
-import { avisRoutes } from "./modules/gestiondesproduits/route/avis.route";
+
 import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
+import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 
 require("dotenv").config();
 
@@ -70,6 +62,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(
   cors({
     origin: [
+  
       "http://localhost:3006",
       "http://192.168.43.115:8080",
       "http://192.168.43.115:8080",
@@ -121,26 +114,10 @@ app.use(
 
 LibreRoutes(app);
 
-authentication(app);
-app.use(isAuthenticatedOne);
+// authentication(app);
+// app.use(isAuthenticatedOne);
 
-//categorie
-categoriesRoutes(app);
-//produit
-produitsRoutes(app);
-//Couleur
-couleursRoutes(app);
-//Marque
-marquesRoutes(app);
-//models
-modelsRoutes(app);
-//Poids
-poidsRoutes(app);
 
-//taille
-taillesRoutes(app);
-
-collectionsRoutes(app);
 //Articles
 articlesRoutes(app);
 //CategorieArticle
@@ -176,11 +153,11 @@ permissionsRoutes(app);
 
 journalRoutes(app);
 
-//promotion
-promotionsRoutes(app);
 //Pays
 paysRoutes(app);
-avisRoutes(app);
+
+//Menu
+// MenuRoutes(app);
 
 //Autorisation des entêtes
 app.use((req, res, next) => {
@@ -195,6 +172,7 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.use("/api",MenuRoutes)
 
 /*
 app.use('/api/generationdata', generedatas);

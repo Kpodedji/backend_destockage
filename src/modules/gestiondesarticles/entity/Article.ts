@@ -4,6 +4,7 @@ import { Media } from "./Media";
 import { User } from "../../gestiondesutilisateurs/entity/user.entity";
 import { ArticleTag } from "./ArticleTag";
 import { CategorieArticle } from "./CategorieArticle";
+import { Menu } from "../../gestiondesmenus/entity/Menu";
 
 @Entity()
 @Unique(['titre', 'categorieArticle','alias'])
@@ -51,7 +52,7 @@ export class Article{
     @Column({nullable:true})
     source:string
     
-    @Column({default:"LA MAIRIE D'ADJOHOUN",nullable:false})
+    @Column({default:"LA POSTE DU BENIN",nullable:false})
     auteur:string
 
     @Column({nullable:true})
@@ -75,6 +76,9 @@ export class Article{
     @ManyToOne(()=>Article, (article)=>article.articles)
     @JoinColumn()
     article:Article
+
+    @ManyToOne(() => Menu, (menu) => menu.article)
+    menu: Menu
 
     @OneToMany(()=>Article, (article)=>article.article)
     articles:Article[]

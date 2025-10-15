@@ -10,6 +10,7 @@ import { Media } from "../entity/Media";
 import { Tag } from "../../gestiondesfaqs/entity/Tag";
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
 import { convertStringToBoolean } from "../../function.ts/function";
+import { Menu } from "../../gestiondesmenus/entity/Menu";
 
 // export const createArticle = async (req: Request, res: Response) => {
 //     console.log("RETTTTT == > ", req);
@@ -74,6 +75,7 @@ import { convertStringToBoolean } from "../../function.ts/function";
 //     })
 // }
 
+
 export const createArticle = async (req: Request, res: Response) => {
 
     if (req["files"]) {
@@ -83,8 +85,11 @@ export const createArticle = async (req: Request, res: Response) => {
     }
     console.log("req 000 ===> ", req["files"]);
     convertStringToBoolean(req.body, 'estPublie');
-    const article = myDataSource.getRepository(Article).create(req.body);
-
+    const menu= myDataSource.getRepository(Menu).findOneBy({ id: req.body.menu});
+        if (!menu) {
+            return generateServerErrorCode(res, 404, null, "Le menu spécifié n'existe pas.");
+        }
+    const article = myDataSource.getRepository(Article).create({...req.body, menu: menu})
     const errors = await validate(article);
     if (errors.length > 0) {
         const message = validateMessage(errors);

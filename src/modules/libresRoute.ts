@@ -1,30 +1,5 @@
 import * as express from "express";
-import {
-  getCategorie,
-  getTopCategories,
-  getParentCategories,
-  getAllCategories,
-} from "./gestiondesproduits/controller/categorie.controller";
-import { getAllCategorie } from "./gestiondesproduits/controller/categorie.controller";
-import {
-  countProduits,
-  getAllImageProduit,
-  getAllMediaInProduit,
-  getAllProduit,
-  getBrands,
-  getCollectionsBySlugs,
-  getProductsByCategory,
-  getProductsById,
-  getProduit,
-  getShopProduits,
-  getSimilarProduct,
-} from "./gestiondesproduits/controller/produit.controller";
-import { getAllCouleur } from "./gestiondesproduits/controller/couleur.controller";
-import { getAllMarque } from "./gestiondesproduits/controller/marque.controller";
-import { getAllModel } from "./gestiondesproduits/controller/model.controller";
-import { getAllPoids } from "./gestiondesproduits/controller/poids.controller";
-import { getAllTaille } from "./gestiondesproduits/controller/taille.controller";
-import { getAllCollection } from "./gestiondesproduits/controller/collection.controller";
+
 import {
   getAllAlaUne,
   getNbVisiteurs,
@@ -71,34 +46,13 @@ import { createContactUser, getAllContactsUser } from "./gestiondesutilisateurs/
 
 export const LibreRoutes = (router: express.Router) => {
   // categorie produit
-  router.get("/api/categories", getAllCategorie);
-  router.get("/api/categories/top", getTopCategories);
-  router.get("/api/categories/parent", getParentCategories);
-  router.get("/api/categories/nopage", getAllCategories);
-  router.get("/api/categories/:id", getCategorie);
+  // router.get("/api/categories", getAllCategorie);
+  // router.get("/api/categories/top", getTopCategories);
+  // router.get("/api/categories/parent", getParentCategories);
+  // router.get("/api/categories/nopage", getAllCategories);
+  // router.get("/api/categories/:id", getCategorie);
 
-  // produit
-  router.get("/api/produits", getAllProduit);
-  router.get("/api/products", getShopProduits);
-  router.get("/api/products/count", countProduits);
-
-  router.get("/api/products/collections", getCollectionsBySlugs);
-  router.get("/api/brands", getBrands);
-  router.get("/api/similar-product/:idProduit", getSimilarProduct);
-  router.get("/api/product-categories", getProductsByCategory);
-  router.get("/api/products/:id", getProductsById);
-  router.get("/api/produits/:id", getProduit);
-  router.get("/api/all/media/:cle/produit", getAllImageProduit);
-  router.get("/api/produits/medias/:id", getAllMediaInProduit);
-
-  //Couleur
-  router.get("/api/couleurs", getAllCouleur);
-  router.get("/api/marques", getAllMarque);
-
-  router.get("/api/models", getAllModel);
-  router.get("/api/poids", getAllPoids);
-  router.get("/api/tailles", getAllTaille);
-  router.get("/api/collections", getAllCollection);
+ 
 
   //##### REFONTE #####
   //AlaUne

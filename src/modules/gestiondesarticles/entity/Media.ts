@@ -2,7 +2,7 @@ import { IsNotEmpty } from "class-validator";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, ManyToMany, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn } from "typeorm";
 import { TypeMedia } from "./TypeMedia";
 import { Article } from "./Article";
-import { Produit } from "../../gestiondesproduits/entity/Produit";
+// import { Produit } from "../../gestiondesproduits/entity/Produit";
 
 
 @Entity()
@@ -83,12 +83,12 @@ export class Media{
     @ManyToOne(() => Article, (article) => article.medias)
     article: Article
     
-    @ManyToOne(() => Produit, (produit) => produit.images)
-    produit: Produit
+    // @ManyToOne(() => Produit, (produit) => produit.images)
+    // produit: Produit
 
-    @OneToOne(() => Produit, (fproduit) => fproduit.thumbnail)
-    @JoinColumn()
-    fproduit: Produit
+    // @OneToOne(() => Produit, (fproduit) => fproduit.thumbnail)
+    // @JoinColumn()
+    // fproduit: Produit
 
     @CreateDateColumn()
     createdAt:Timestamp
