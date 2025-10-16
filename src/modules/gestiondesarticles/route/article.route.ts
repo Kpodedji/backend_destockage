@@ -9,20 +9,28 @@ export  const articlesRoutes =  (router: express.Router) => {
   router.post('/api/articles', listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
   // router.post('/api/articles',checkPermission('AddArticle'), listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
   //router.get('/api/articles',checkPermission('ListArticle'), getAllArticle);
-  
   //router.get('/api/tree/articles/:categorieId',checkPermission('ListTreeArticle'), getTreeArticle);
-  router.post('/api/articles/tags/:id',checkPermission('AddArticleTag'), createArticleTag);
-  router.delete("/api/delete/:key/media",checkPermission('DeleteMedia'),deleteMedia);
-  router.get('/api/articles',checkPermission('ListArticle'), getAllArticle);
-  router.get('/api/articles/medias/:id', checkPermission('ListMediaInArticle'),getAllMediaInArticle);
+  router.post('/api/articles/tags/:id', createArticleTag);
+  // checkPermission('DeleteMedia'),
+  router.delete("/api/delete/:key/media",deleteMedia);
+  // checkPermission('ListArticle'), 
+  router.get('/api/articles',getAllArticle);
+  // checkPermission('ListMediaInArticle'),
+  router.get('/api/articles/medias/:id', getAllMediaInArticle);
   //router.get('/api/previewarticle/medias/:alias',checkPermission('ListMediaInArticlePreview'), getAllMediaInArticlePreview);
-  router.put('/api/articles/:id',checkPermission('EditArticle'), listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), updateArticle,multerErrorHandler);
+  // checkPermission('EditArticle'), 
+  router.put('/api/articles/:id',listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), updateArticle,multerErrorHandler);
   router.put('/api/alUne/articles/:id',activerDesactiverAlaUne);
-  router.put('/api/article/publie/:id',checkPermission('SwitchArticle'), switchArticle);
-
-  router.get('/api/resteante/tags/:articleId', checkPermission('ListArticleTagsNotIn'),getTagsNotIn);
-  router.get('/api/articles/:id',checkPermission('ViewArticle'), getArticle);
+  // checkPermission('SwitchArticle'), 
+  router.put('/api/article/publie/:id',switchArticle);
+// , checkPermission('ListArticleTagsNotIn')
+  router.get('/api/resteante/tags/:articleId',getTagsNotIn);
+  // ,checkPermission('ViewArticle')
+  router.get('/api/articles/:id', getArticle);
   //router.get('/api/preview/article/:alias', checkPermission('PreviewArticle'), previewArticle);
-  router.delete('/api/articles/:id',checkPermission('DeleteArticle'),deleteArticle);
-  router.delete('/api/articletag/:id',checkPermission('DeleteArticleTag'), deleteArticleTag);
+  router.get('/api/preview/article/:alias', previewArticle);
+  // ,checkPermission('DeleteArticle')
+  router.delete('/api/articles/:id',deleteArticle);
+  // ,checkPermission('DeleteArticleTag')
+  router.delete('/api/articletag/:id', deleteArticleTag);
 };

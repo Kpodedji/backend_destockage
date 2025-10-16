@@ -159,7 +159,7 @@ journalRoutes(app);
 paysRoutes(app);
 
 //Menu
-// MenuRoutes(app);
+MenuRoutes(app);
 
 //Autorisation des entêtes
 app.use((req, res, next) => {

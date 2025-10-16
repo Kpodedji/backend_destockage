@@ -12,6 +12,7 @@ import { paginationAndRechercheInit } from "../../../configs/paginationAndRecher
 import { convertStringToBoolean } from "../../function.ts/function";
 import { Menu } from "../../gestiondesmenus/entity/Menu";
 
+
 // export const createArticle = async (req: Request, res: Response) => {
 //     console.log("RETTTTT == > ", req);
 //     if(req["files"]){
@@ -77,7 +78,7 @@ import { Menu } from "../../gestiondesmenus/entity/Menu";
 
 
 export const createArticle = async (req: Request, res: Response) => {
-
+    console.log("ssssssssssssssss", req.body);
     if (req["files"]) {
         for (let i in req["files"]) {
             req.body[i] = req["files"][i][0].originalname;
