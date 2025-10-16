@@ -12,6 +12,7 @@ import { AlaUne } from "../entity/AlaUne";
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
 import { Apropos } from "../../gestiondesparametres/entity/Apropos";
 
+
 export const createAlaUne = async (req: Request, res: Response) => {
   if (req["files"]) {
     for (let i in req["files"]) {
@@ -32,6 +33,7 @@ export const createAlaUne = async (req: Request, res: Response) => {
       return success(res, 201, article, message);
     })
     .catch((error) => {
+      console.error("Erreur lors de createAlaUne:", error);
       if (error instanceof ValidationError) {
         return generateServerErrorCode(
           res,

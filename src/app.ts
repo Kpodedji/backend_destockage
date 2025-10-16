@@ -25,6 +25,7 @@ import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
 import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
+import { alaUneRoutes } from "./modules/gestiondesarticles/route/aLaUne.route";
 
 require("dotenv").config();
 
@@ -157,6 +158,8 @@ journalRoutes(app);
 
 //Pays
 paysRoutes(app);
+
+alaUneRoutes(app);
 
 //Menu
 MenuRoutes(app);
