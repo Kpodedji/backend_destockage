@@ -26,6 +26,7 @@ import { isAuthenticatedOne } from "./middlewares/auth.middleware";
 import { LibreRoutes } from "./modules/libresRoute";
 import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 import { alaUneRoutes } from "./modules/gestiondesarticles/route/aLaUne.route";
+import { PartenairesRoutes } from "./modules/gestiondespartenaires/route/partenaire.route";
 
 require("dotenv").config();
 
@@ -126,6 +127,9 @@ articlesRoutes(app);
 //CategorieArticle
 categorieArticlesRoutes(app);
 
+//AlaUne
+alaUneRoutes(app);
+
 //typeMedia
 typesMediasRoutes(app);
 
@@ -163,6 +167,7 @@ alaUneRoutes(app);
 
 //Menu
 MenuRoutes(app);
+PartenairesRoutes(app);
 
 //Autorisation des entêtes
 app.use((req, res, next) => {
@@ -178,6 +183,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use("/api",MenuRoutes)
+app.use("/api",PartenairesRoutes)
 
 /*
 app.use('/api/generationdata', generedatas);

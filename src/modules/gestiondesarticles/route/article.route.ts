@@ -10,13 +10,11 @@ export  const articlesRoutes =  (router: express.Router) => {
   // router.post('/api/articles',checkPermission('AddArticle'), listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
   //router.get('/api/articles',checkPermission('ListArticle'), getAllArticle);
   //router.get('/api/tree/articles/:categorieId',checkPermission('ListTreeArticle'), getTreeArticle);
-  router.post('/api/articles/tags/:id', createArticleTag);
-  // checkPermission('DeleteMedia'),
-  router.delete("/api/delete/:key/media",deleteMedia);
-  // checkPermission('ListArticle'), 
-  router.get('/api/articles',getAllArticle);
-  // checkPermission('ListMediaInArticle'),
-  router.get('/api/articles/medias/:id', getAllMediaInArticle);
+  router.post('/api/articles/tags/:id',checkPermission('AddArticleTag'), createArticleTag);
+  router.delete("/api/delete/:key/media",checkPermission('DeleteMedia'),deleteMedia);
+  //router.get('/api/articles',checkPermission('ListArticle'), getAllArticle);
+  router.get('/api/articles', getAllArticle);
+  router.get('/api/articles/medias/:id', checkPermission('ListMediaInArticle'),getAllMediaInArticle);
   //router.get('/api/previewarticle/medias/:alias',checkPermission('ListMediaInArticlePreview'), getAllMediaInArticlePreview);
   // checkPermission('EditArticle'), 
   router.put('/api/articles/:id',listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), updateArticle,multerErrorHandler);
