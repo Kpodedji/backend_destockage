@@ -11,7 +11,7 @@ import { Menu } from "../../gestiondesmenus/entity/Menu";
 export class Article{
     @PrimaryGeneratedColumn()
     id:number    
-
+    
     @Column({nullable:false})
     @IsNotEmpty({message:"Le titre est obligatoire"})
     titre:string
