@@ -11,7 +11,13 @@ export class Mandature {
     dateDebut: Date;
     @Column({nullable:false})
     dateFin: Date;
-     @OneToMany(() => PostArticleMandature, (postemembremandature) => postemembremandature.mandature)
+    @OneToMany(() => PostArticleMandature, (postemembremandature) => postemembremandature.mandature)
     postmembremandatures: PostArticleMandature[]
+    @CreateDateColumn()
+    createdAt:Timestamp;
+    @UpdateDateColumn()
+    updatedAt:Timestamp;
+    @DeleteDateColumn()
+    deletedAt:Timestamp;
 
 }

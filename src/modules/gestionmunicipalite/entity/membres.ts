@@ -13,6 +13,14 @@ export class Membre {
     urlImage:string
     @OneToMany(() => PostArticleMandature, (postemembremandature) => postemembremandature.membre)
     postmembremandatures: PostArticleMandature[]
+    @CreateDateColumn()
+    createdAt:Timestamp;
+    
+    @UpdateDateColumn()
+    updatedAt:Timestamp;
+
+    @DeleteDateColumn()
+    deletedAt:Timestamp;
         
 
 }
