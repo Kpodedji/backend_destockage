@@ -8,10 +8,8 @@ export  const alaUneRoutes =  (router: express.Router) => {
   // checkPermission('AddAlaUne'),
   router.post('/api/alaUnes',listen.fields([{ name: 'urlImage', maxCount: 1 }]), createAlaUne,multerErrorHandler);
   //router.get('/api/alaUnes',checkPermission('ListAlaUne'), getAllAlaUne);
-  // checkPermission('ViewAlaUne'), 
-  router.get('/api/alaUnes/:id',getAlaUne);
-  // ,checkPermission('DeleteAlaUne')
-  router.delete('/api/alaUnes/:id',deleteAlaUne);
-  // checkPermission('EditAlaUne'),
-  router.put('/api/alaUnes/:id',listen.fields([{ name: 'urlImage', maxCount: 1 }]), updateAlaUne,multerErrorHandler);
+  router.get('/api/alaUnes', getAllAlaUne);
+  router.get('/api/alaUnes/:id',checkPermission('ViewAlaUne'), getAlaUne);
+  router.delete('/api/alaUnes/:id',checkPermission('DeleteAlaUne'),deleteAlaUne);
+  router.put('/api/alaUnes/:id',checkPermission('EditAlaUne'),listen.fields([{ name: 'urlImage', maxCount: 1 }]), updateAlaUne,multerErrorHandler);
 };
