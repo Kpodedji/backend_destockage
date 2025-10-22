@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { createArticle,activerDesactiverAlaUne, createArticleTag, deleteArticle, deleteArticleTag, getAllArticle, getAllMediaInArticle, getAllMediaInArticlePreview, getArticle, getArticles, getTagsNotIn, getTreeArticle, previewArticle, switchArticle, updateArticle } from '../controller/article.controller';
+import { createArticle,activerDesactiverAlaUne, createArticleTag, deleteArticle, deleteArticleTag, getAllArticle, getAllMediaInArticle, getAllMediaInArticlePreview, getArticle, getArticles, getTagsNotIn, getTreeArticle, previewArticle, switchArticle, updateArticle, getAllTags, incrementNbrUpload } from '../controller/article.controller';
 import { checkPermission } from '../../../middlewares/auth.middleware';
 import { listen } from '../../../configs/uploads';
 import { deleteMedia } from '../controller/media.controller';
@@ -33,4 +33,6 @@ export  const articlesRoutes =  (router: express.Router) => {
   router.delete('/api/articles/:id',deleteArticle);
   // ,checkPermission('DeleteArticleTag')
   router.delete('/api/articletag/:id', deleteArticleTag);
+  router.get('/api/tags', getAllTags)
+  router.put('/api/articles/:id/increment', incrementNbrUpload)
 };

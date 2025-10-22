@@ -12,6 +12,7 @@ import { paginationAndRechercheInit } from "../../../configs/paginationAndRecher
 import { convertStringToBoolean } from "../../function.ts/function";
 import { Menu } from "../../gestiondesmenus/entity/Menu";
 
+const articleRepository= myDataSource.getRepository(Article)
 
 // export const createArticle = async (req: Request, res: Response) => {
 //     console.log("RETTTTT == > ", req);
@@ -590,6 +591,40 @@ export const createArticleTag = async (req: Request, res: Response) => {
     });
 };
 
+export const getAllTags = async (req: Request, res: Response) => {
+  try {
+    const tags = await myDataSource.getRepository(Tag)
+  .createQueryBuilder('tag')
+  .leftJoinAndSelect('tag.articletags', 'articletag')
+  .leftJoinAndSelect('articletag.article', 'article')
+   .take(200)
+  .getMany();
+
+console.log(`Nombre de tags récupérés : ${tags.length}`);
+    const message = 'Tous les tags ont été récupérés avec succès.';
+    return success(res, 200, tags, message);
+  } catch (error) {
+    const message = `Erreur lors de la récupération des tags.`;
+    return generateServerErrorCode(res, 500, error, message);
+  }
+};
+
+export const incrementNbrUpload = async (req: Request, res: Response) => {
+  try {
+    const article = await articleRepository.findOne({ where: { id: parseInt(req.params.id) } });
+    if (!article) {
+      return res.status(404).json({ message: 'Article non trouvé' });
+    }
+    article.nbrupload = (article.nbrupload || 0) + 1;
+    await articleRepository.save(article);
+
+    res.json({ message: 'Téléchargement incrémenté', data: article });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Erreur serveur', error });
+  }
+};
+
 export const activerDesactiverAlaUne = async (req: Request, res: Response) => {
     try {
         const articleId = parseInt(req.params.id);
@@ -774,3 +809,4 @@ export const switchArticle = async (req: Request, res: Response) => {
         return generateServerErrorCode(res, 500, error, `L'article n'a pas pu être mis à jour. Réessayez dans quelques instants.`);
     }
 }
+

@@ -69,7 +69,9 @@ export class Article{
 
     @Column({nullable:true})
     numero:string
-   
+    
+    @Column({default:0})
+    nbrupload: number
     @OneToMany(() => Media, (media) => media.article)
     medias: Media[]
     
