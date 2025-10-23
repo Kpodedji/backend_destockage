@@ -4,7 +4,7 @@ import { Membre } from "./membres";
 import { Mandature } from "./mandature";
 import { Postes } from "./Postes";
 @Entity()
-export class PostArticleMandature {
+export class PostMembreMandature {
      @PrimaryGeneratedColumn()
      id: number  
      @ManyToOne(() => Membre, (membre) => membre.postmembremandatures)

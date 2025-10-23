@@ -40,6 +40,18 @@ const produitstorage = multer.diskStorage({
    // files.push(file);
   }
 });
+
+const membrestorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, 'uploads/Membres/');
+  },
+  filename: function (req, file, cb) {
+    const nmbre = file.originalname.split(".");
+    file.originalname = fileNameGenerate(nmbre[nmbre.length - 1]);
+    cb(null, file.originalname);
+   // files.push(file);
+  }
+});
 const articlestorage = multer.diskStorage({
   destination: function (req, file, cb) {
     console.log("REQUEST ==> ",req.files);
@@ -133,6 +145,14 @@ export const prduitListen = multer({
 
 export const articleListen = multer({
   storage: articlestorage,
+  limits: {
+    fileSize: 1024 * 1024 * 2 //2Mo
+  },
+  fileFilter: fileFilter
+});
+
+export const membreListen = multer({
+  storage: membrestorage,
   limits: {
     fileSize: 1024 * 1024 * 2 //2Mo
   },

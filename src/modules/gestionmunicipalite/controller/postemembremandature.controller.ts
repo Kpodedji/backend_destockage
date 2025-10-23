@@ -5,9 +5,16 @@ import { ValidationError, isArray, validate } from "class-validator";
 import { Mandature } from "../entity/mandature";
 import { Postes } from "../entity/Postes";
 import { Membre } from "../entity/membres";
-import { PostArticleMandature } from "../entity/postemembremandature";
+import { PostMembreMandature } from "../entity/postemembremandature";
 
 export const assignPosteToMandature= async (req: Request, res: Response) =>{
+  console.log("ssssssssssssssss", req.body);
+    if (req["files"]) {
+        for (let i in req["files"]) {
+            req.body[i] = req["files"][i][0].originalname;
+        }
+    }
+    console.log("Fichiers reçus", req["files"]);
     const {mandatureId, assignations}= req.body;
 
     if (!mandatureId || !assignations || assignations.length === 0) {
@@ -18,7 +25,7 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
      const mandature = await transactionalEntityManager.findOne(Mandature, { where: { id: mandatureId } });
      if (!mandature) throw new Error("Mandature introuvable");
 
-      const newAssociations: PostArticleMandature[] = [];
+      const newAssociations: PostMembreMandature[] = [];
        for (const assign of assignations) {
        let membreId: number;
 
@@ -28,14 +35,22 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
         const membreExists = await transactionalEntityManager.findOne(Membre, { where: { id: membreId } });
         if (!membreExists) throw new Error(`Le membre avec l'id ${membreId} n'existe pas`);
       } else {
-        //Si c'est un nouveau membre 
-        const newMembre = transactionalEntityManager.create(Membre, assign.membre);
+        //Si c'est un nouveau membre
+        const newMembre = new Membre();
+        newMembre.nom = assign.membre.nom;
+        newMembre.prenom = assign.membre.prenom;
+          if (req["files"] && req["files"]["urlImage"]) {
+            newMembre.urlImage = req["files"]["urlImage"][0].originalname;
+          } else {
+            newMembre.urlImage = assign.membre.urlImage ?? null;
+          }
+        // const newMembre = transactionalEntityManager.create(Membre, assign.membre);
         const savedMembre = await transactionalEntityManager.save(newMembre);
         membreId = savedMembre.id;
       }
 
       //On crée l'association
-      const association = new PostArticleMandature();
+      const association = new PostMembreMandature();
       association.mandature = { id: mandatureId } as Mandature;
       association.poste = { id: assign.posteId } as Postes;
       association.membre = { id: membreId } as Membre;

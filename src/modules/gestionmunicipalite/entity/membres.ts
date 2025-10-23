@@ -1,6 +1,6 @@
 import { IsNotEmpty } from "class-validator";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn,Unique } from "typeorm";
-import { PostArticleMandature } from "./postemembremandature";
+import { PostMembreMandature } from "./postemembremandature";
 @Entity()
 export class Membre {
     @PrimaryGeneratedColumn()
@@ -11,8 +11,8 @@ export class Membre {
     prenom: string
      @Column({nullable:true})
     urlImage:string
-    @OneToMany(() => PostArticleMandature, (postemembremandature) => postemembremandature.membre)
-    postmembremandatures: PostArticleMandature[]
+    @OneToMany(() => PostMembreMandature, (postemembremandature) => postemembremandature.membre)
+    postmembremandatures: PostMembreMandature[]
     @CreateDateColumn()
     createdAt:Timestamp;
     

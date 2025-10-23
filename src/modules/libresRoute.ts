@@ -38,7 +38,7 @@ import {
 } from "./gestiondespays/controller/pays.controller";
 import {
   getAllCommune,
-  getAllCommune2,
+  // getAllCommune2,
 } from "./gestiondeszones/controller/commune.controller";
 import { verifyMailAdress } from "./gestiondesutilisateurs/controller/auth.controller";
 import { createNewsletters } from "./gestiondesnewsletters/controller/newsletters.controller";
@@ -98,7 +98,7 @@ export const LibreRoutes = (router: express.Router) => {
   router.get("/api/pays", getAllPays);
   //commune
   router.get("/api/communes", getAllCommune);
-  router.get("/api/communes2", getAllCommune2);
+  // router.get("/api/communes2", getAllCommune2);
 
 
   router.get("/api/paystarif", getAllPaysTarif);
