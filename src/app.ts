@@ -28,8 +28,8 @@ import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
 import { alaUneRoutes } from "./modules/gestiondesarticles/route/aLaUne.route";
 import { PartenairesRoutes } from "./modules/gestiondespartenaires/route/partenaire.route";
 import { MandatureRoutes } from "./modules/gestionmunicipalite/route/mandature.route";
-import { PostMandatureMembre } from "./modules/gestionmunicipalite/route/postemandature.route";
 import { MembreRoutes } from "./modules/gestionmunicipalite/route/membre.route";
+import { PostMandatureMembreRoute } from "./modules/gestionmunicipalite/route/postemandature.route";
 
 require("dotenv").config();
 
@@ -172,7 +172,7 @@ alaUneRoutes(app);
 MenuRoutes(app);
 PartenairesRoutes(app);
 MandatureRoutes(app);
-PostMandatureMembre(app);
+PostMandatureMembreRoute(app);
 MembreRoutes(app);
 //Autorisation des entêtes
 app.use((req, res, next) => {
@@ -189,6 +189,10 @@ app.use((req, res, next) => {
 });
 app.use("/api",MenuRoutes)
 app.use("/api",PartenairesRoutes)
+app.use("/api",MandatureRoutes)
+app.use("/api", PostMandatureMembreRoute)
+app.use("/api", MembreRoutes)
+
 
 /*
 app.use('/api/generationdata', generedatas);
