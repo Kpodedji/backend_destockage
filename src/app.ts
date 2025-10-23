@@ -30,6 +30,7 @@ import { PartenairesRoutes } from "./modules/gestiondespartenaires/route/partena
 import { MandatureRoutes } from "./modules/gestionmunicipalite/route/mandature.route";
 import { MembreRoutes } from "./modules/gestionmunicipalite/route/membre.route";
 import { PostMandatureMembreRoute } from "./modules/gestionmunicipalite/route/postemandature.route";
+import { OrganesRoutes } from "./modules/gestionmunicipalite/route/organes.route";
 
 require("dotenv").config();
 
@@ -174,6 +175,8 @@ PartenairesRoutes(app);
 MandatureRoutes(app);
 PostMandatureMembreRoute(app);
 MembreRoutes(app);
+OrganesRoutes(app);
+
 //Autorisation des entêtes
 app.use((req, res, next) => {
   res.header("Access-Control-Allow-Origin", "*");
