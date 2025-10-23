@@ -2,6 +2,7 @@ import { IsNotEmpty } from "class-validator";
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn } from "typeorm";
 import { Arrondissement } from "./Arrondissement";
 import { User } from "../../gestiondesutilisateurs/entity/user.entity";
+import { Chefquartier } from "./Chefquartier";
 
 
 @Entity('quartier')
@@ -19,6 +20,9 @@ export class Quartier {
 
     @ManyToOne(() => Arrondissement, (arrondissement) => arrondissement.quartiers)
     public arrondissement: Arrondissement
+
+    @OneToMany(() =>Chefquartier, (chefquartier) => chefquartier.quartier)
+    chefquartiers:Chefquartier[]
 
     @ManyToOne(() => User)
     userCreation: User
