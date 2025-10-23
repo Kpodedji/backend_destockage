@@ -5,7 +5,7 @@ import { ValidationError, isArray, validate } from "class-validator";
 import { Mandature } from "../entity/mandature";
 import { Postes } from "../entity/Postes";
 import { Membre } from "../entity/membres";
-import { PostArticleMandature } from "../entity/postemembremandature";
+import { PostMembreMandature } from "../entity/postemembremandature";
 
 export const assignPosteToMandature= async (req: Request, res: Response) =>{
     const {mandatureId, assignations}= req.body;
@@ -18,7 +18,7 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
      const mandature = await transactionalEntityManager.findOne(Mandature, { where: { id: mandatureId } });
      if (!mandature) throw new Error("Mandature introuvable");
 
-      const newAssociations: PostArticleMandature[] = [];
+      const newAssociations: PostMembreMandature[] = [];
        for (const assign of assignations) {
        let membreId: number;
 
@@ -35,7 +35,7 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
       }
 
       //On crée l'association
-      const association = new PostArticleMandature();
+      const association = new PostMembreMandature();
       association.mandature = { id: mandatureId } as Mandature;
       association.poste = { id: assign.posteId } as Postes;
       association.membre = { id: membreId } as Membre;
