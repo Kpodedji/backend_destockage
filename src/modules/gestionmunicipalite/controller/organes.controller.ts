@@ -204,4 +204,14 @@ export const deleteOrgane = async (req: Request, res: Response) => {
   }
 };
  
+ export const getAllOrgane= async (req: Request, res: Response) =>{
+     try{
+         const organeRepository= myDataSource.getRepository(Organes);
+         const organes= await organeRepository.find();
+         res.status(200).json(organes);
+ }catch(error){
+     res.status(500).json({ message: "Erreur lors de la récupération des organes", error });
+ }
+ }
+ 
  

@@ -6,14 +6,10 @@ import { Quartier } from "./Quartier";
 import { User } from "../../gestiondesutilisateurs/entity/user.entity";
 
 
-@Entity('quartier')
+@Entity('chefquartier')
 export class Chefquartier {
     @PrimaryGeneratedColumn()
     id: number
-
-    // @Column({ nullable: false })
-    // @IsNotEmpty({ message: "Le code est obligatoire" })
-    // code: string
 
     @Column({ nullable: false })
     @IsNotEmpty({ message: "Le libellé est obligatoire" })

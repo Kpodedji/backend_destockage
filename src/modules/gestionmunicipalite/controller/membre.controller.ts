@@ -41,8 +41,28 @@ export const updateMembre= async (req: Request, res: Response) =>{
             await myDataSource.getRepository(Membre).update(membre.id, membre);
             const successMessage = `Le membre ${membre.id} a bien été modifié.`;
             return success(res, 200, membre, successMessage);
-
     }catch (error) {
         return generateServerErrorCode(res, 500, error, `Le membre n'a pas pu être modifié. Réessayez dans quelques instants.`);
     }
+}
+
+export const getMembre = async (req: Request, res: Response) =>{
+    await myDataSource.getRepository(Membre).findOne({
+        where: {
+            id: parseInt(req.params.id),
+        }
+    })
+    .then(membre =>{
+        if (membre=== null) {
+            const message= `Le membre demandé n'existe pas. Réessayez avec un autre identifiant .`
+            return generateServerErrorCode(res, 400, "L'id n'existe pas", message)
+        }
+        const message= `Le membre en question a bien été trouvé`
+        return success(res, 200, membre, message);
+        
+    })
+    .catch(error  => {
+        const message = `Le membre n'a pas pu être récupéré. Réessayez dans quelques instants.`
+            return generateServerErrorCode(res, 500, error, message)
+    })
 }

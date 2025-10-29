@@ -42,16 +42,35 @@ const produitstorage = multer.diskStorage({
 });
 
 const membrestorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, 'uploads/Membres/');
+  destination: (req, file, cb) => {
+    cb(null, "uploads/membres/");
   },
-  filename: function (req, file, cb) {
-    const nmbre = file.originalname.split(".");
-    file.originalname = fileNameGenerate(nmbre[nmbre.length - 1]);
-    cb(null, file.originalname);
-   // files.push(file);
-  }
+  filename: (req, file, cb) => {
+    const extension = path.extname(file.originalname).toLowerCase().replace(".", "");
+    const newName = fileNameGenerate(extension);
+    cb(null, newName);
+  },
 });
+ 
+ 
+// const fileFilter = (req: any, file: any, cb: any) => {
+//   const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
+//   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+//   const mimetype = allowedTypes.test(file.mimetype);
+ 
+//   if (mimetype && extname) {
+//     cb(null, true);
+//   } else {
+//     cb(new Error("Type de fichier non autorisé (image, PDF, Word uniquement)."));
+//   }
+// };
+ 
+export const membreUpload = multer({
+  storage: membrestorage,
+  // facultatif — tu peux l’enlever si tu veux tout accepter
+  limits: { fileSize: 10 * 1024 * 1024 }, // limite à 10 Mo
+});
+
 const articlestorage = multer.diskStorage({
   destination: function (req, file, cb) {
     console.log("REQUEST ==> ",req.files);

@@ -14,7 +14,6 @@ export class Membre {
     urlImage:string
     @OneToMany(() => PostMembreMandature, (postemembremandature) => postemembremandature.membre)
     postmembremandatures: PostMembreMandature[]
-
     @OneToMany(() =>Chefquartier, (chefquartier) => chefquartier.membre)
     chefquartiers:Chefquartier[]
 

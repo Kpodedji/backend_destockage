@@ -9,12 +9,7 @@ import { PostMembreMandature } from "../entity/postemembremandature";
 
 export const assignPosteToMandature= async (req: Request, res: Response) =>{
   console.log("ssssssssssssssss", req.body);
-    if (req["files"]) {
-        for (let i in req["files"]) {
-            req.body[i] = req["files"][i][0].originalname;
-        }
-    }
-    console.log("Fichiers reçus", req["files"]);
+   
     const {mandatureId, assignations}= req.body;
 
     if (!mandatureId || !assignations || assignations.length === 0) {
@@ -33,17 +28,19 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
         //Si le membre existe déjà
         membreId = assign.membre.id;
         const membreExists = await transactionalEntityManager.findOne(Membre, { where: { id: membreId } });
-        if (!membreExists) throw new Error(`Le membre avec l'id ${membreId} n'existe pas`);
+         if (!membreExists) throw new Error(`Le membre avec l'id ${membreId} n'existe pas`);
       } else {
         //Si c'est un nouveau membre
+              if (req["files"]) {
+          for (let i in req["files"]) {
+            req.body[i] = req["files"][i][0].originalname;
+          }
+        }
+    console.log("Fichiers reçus", req["files"]);
         const newMembre = new Membre();
         newMembre.nom = assign.membre.nom;
         newMembre.prenom = assign.membre.prenom;
-          if (req["files"] && req["files"]["urlImage"]) {
-            newMembre.urlImage = req["files"]["urlImage"][0].originalname;
-          } else {
-            newMembre.urlImage = assign.membre.urlImage ?? null;
-          }
+        newMembre.urlImage= assign.membre.urlImage
         // const newMembre = transactionalEntityManager.create(Membre, assign.membre);
         const savedMembre = await transactionalEntityManager.save(newMembre);
         membreId = savedMembre.id;
@@ -58,7 +55,6 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
     }
 
     console.log("Associations à enregistrer :", newAssociations);
-
         await transactionalEntityManager.save(newAssociations);
     })
     .then(() => {
@@ -72,5 +68,4 @@ export const assignPosteToMandature= async (req: Request, res: Response) =>{
     };
 
 
- 
 
