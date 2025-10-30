@@ -6,6 +6,7 @@ import { Brackets, Connection, EntityManager, createConnection, getConnection, g
 import { checkRelationsOneToMany } from "../../../configs/checkRelationsOneToManyBeforDelete";
 import { Organes } from "../entity/Organes";
 import { Postes } from "../entity/Postes";
+import { Arrondissement } from "../../gestiondeszones/entity/Arrondissement";
  
 export const createOrganeWithPostes = async (req: Request, res: Response) => {
     const { nom, postes } = req.body;
@@ -26,10 +27,27 @@ export const createOrganeWithPostes = async (req: Request, res: Response) => {
         const postesToSave: Postes[] = [];
  
         for (let i = 0; i < postes.length; i++) {
-            const p = new Postes();
+            const pData = postes[i];
+            const p = new Postes()
             p.nomPoste = postes[i].nomPoste;
             p.numeroOrdre = postes[i].numeroOrdre || i + 1;
             p.organe = savedOrgane;
+
+            if (pData.arrondissementId) {
+                    const arrondissement = await transactionalEntityManager.findOneBy(Arrondissement, {
+                        id: pData.arrondissementId
+                    });
+
+                    if (!arrondissement) {
+                        throw new Error(`Arrondissement avec ID ${pData.arrondissementId} introuvable.`);
+                    }
+
+                    p.arrondissement = arrondissement;
+
+                }
+                //  else {
+                //     throw new Error(`L'arrondissementId est requis pour le poste "${pData.nomPoste}".`);
+                // }
  
             postesToSave.push(p);
         }
@@ -88,6 +106,7 @@ export const updateOrganeWithPostes = async (req: Request, res: Response) => {
                     if (posteExist) {
                         posteExist.nomPoste = p.nomPoste;
                         posteExist.numeroOrdre = p.numeroOrdre;
+                        posteExist.arrondissement = p.arrondissementId
                         await transactionalEntityManager.save(posteExist);
                     }
                 } else {
@@ -95,6 +114,7 @@ export const updateOrganeWithPostes = async (req: Request, res: Response) => {
                     const newPoste = new Postes();
                     newPoste.nomPoste = p.nomPoste;
                     newPoste.numeroOrdre = p.numeroOrdre || existingPostes.length + 1;
+                    newPoste.arrondissement = p.arrondissementId ;
                     newPoste.organe = organe;
                     await transactionalEntityManager.save(newPoste);
                 }
@@ -102,9 +122,9 @@ export const updateOrganeWithPostes = async (req: Request, res: Response) => {
  
             //  Supprimer les postes qui ne sont plus dans la liste
             const incomingIds = postes.filter((p) => p.id).map((p) => p.id);
-            const postesToDelete = existingPostes.filter((ep) => !incomingIds.includes(ep.id));
-            if (postesToDelete.length > 0) {
-                await transactionalEntityManager.remove(postesToDelete);
+            const postesToSoftDelete  = existingPostes.filter((ep) => !incomingIds.includes(ep.id));
+            if (postesToSoftDelete .length > 0) {
+                await transactionalEntityManager.softRemove(postesToSoftDelete );
             }
         });
  
@@ -119,7 +139,11 @@ export const getOrganesWithPostes = async (req: Request, res: Response) => {
     try {
         const organeRepository = myDataSource.getRepository(Organes);
         const organes = await organeRepository.find({
-            relations: ["postes"],
+            relations: {
+                postes: {
+                    arrondissement:true
+                }
+            },
             order: {
                 id: "ASC",
                 postes: {
@@ -148,7 +172,11 @@ export const getOrganeWithPostesById = async (req: Request, res: Response) => {
         // Recherche d’un seul organe avec ses postes
         const organe = await organeRepository.findOne({
             where: { id: Number(id) },
-            relations: ["postes"],
+            relations: {
+                postes: {
+                    arrondissement:true
+                }
+            },
             order: {
                 postes: {
                     numeroOrdre: "ASC"

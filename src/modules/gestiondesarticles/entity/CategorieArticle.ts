@@ -19,6 +19,9 @@ export class CategorieArticle{
 
     @Column({nullable:false})
     typeCategorie:string
+
+    @Column({nullable:true})
+    cout:number
     
     // @Column({unique: true, nullable:false})
     // @IsNotEmpty({message:"Le code est obligatoire"})

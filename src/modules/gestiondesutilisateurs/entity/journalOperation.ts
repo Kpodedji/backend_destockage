@@ -22,7 +22,7 @@ export class JournalOperation {
     @Column({nullable:false})
     action: string
 
-    @Column({nullable:false})
+    @Column({nullable:true})
     addressMac: string
 
     @Column({nullable:false})

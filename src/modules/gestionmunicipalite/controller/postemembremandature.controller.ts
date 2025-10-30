@@ -80,4 +80,86 @@ export const assignPosteToMandature = async (req: Request, res: Response) => {
 };
 
 
+export const getPostMembreMandature = async (req: Request, res: Response) => {
+  try {
+    const mandatureId = Number(req.params.mandatureId);
 
+    // ✅ Vérification du paramètre
+    if (!mandatureId || isNaN(mandatureId)) {
+      return generateServerErrorCode(
+        res,
+        400,
+        "Requête invalide",
+        "L'identifiant de la mandature est requis et doit être numérique"
+      );
+    }
+
+    const repo = myDataSource.getRepository(PostMembreMandature);
+
+    // Récupérer toutes les associations liées à la mandature
+    const result = await repo.find({
+      where: { mandature: { id: mandatureId } },
+      relations: {
+        poste: {
+          organe: true,
+          arrondissement: true,
+        },
+        membre: true,
+        mandature: true,
+      },
+      order: {
+        poste: { numeroOrdre: "ASC" },
+      },
+    });
+
+    //  Aucun résultat trouvé
+    if (!result || result.length === 0) {
+      return success(res, 200, [], `Aucune donnée trouvée pour la mandature ${mandatureId}`);
+    }
+
+    // Regroupement par organe
+    const groupedByOrgane = result.reduce((acc, item) => {
+      const organeName = item.poste?.organe?.nom || "Organe non défini";
+      if (!acc[organeName]) acc[organeName] = [];
+
+      acc[organeName].push({
+        posteId: item.poste?.id,
+        nomPoste: item.poste?.nomPoste,
+        numeroOrdre: item.poste?.numeroOrdre,
+        membre: item.membre
+          ? {
+              id: item.membre.id,
+              nom: item.membre.nom,
+              prenom: item.membre.prenom,
+              urlImage: item.membre.urlImage,
+            }
+          : null,
+        arrondissement: item.poste?.arrondissement?.libelle ?? null,
+      });
+
+      return acc;
+    }, {} as Record<string, any[]>);
+
+    //  Transformer l'objet en tableau propre
+    const formatted = Object.entries(groupedByOrgane).map(([organe, postes]) => ({
+      organe,
+      postes,
+    }));
+
+    // Retour final
+    return success(
+      res,
+      200,
+      formatted,
+      `Liste des organes, postes et membres pour la mandature ${mandatureId}`
+    );
+  } catch (error) {
+    console.error("Erreur lors de la récupération des postes/membres :", error);
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "Erreur lors de la récupération des postes et membres de la mandature"
+    );
+  }
+};

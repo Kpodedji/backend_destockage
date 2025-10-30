@@ -194,11 +194,11 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.use("/api",MenuRoutes)
-app.use("/api",PartenairesRoutes)
-app.use("/api",MandatureRoutes)
-app.use("/api", PostMandatureMembreRoute)
-app.use("/api", MembreRoutes)
+// app.use("/api",MenuRoutes)
+// app.use("/api",PartenairesRoutes)
+// app.use("/api",MandatureRoutes)
+// app.use("/api", PostMandatureMembreRoute)
+// app.use("/api", MembreRoutes)
 
 
 /*

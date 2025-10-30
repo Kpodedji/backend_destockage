@@ -18,8 +18,8 @@ export class Postes{
     @ManyToOne(()=>Organes, organe=>organe.postes)
     @JoinColumn()
     organe:Organes
-     @OneToMany(() => PostMembreMandature, (postemembremandature) => postemembremandature.poste)
-     postmembremandatures: PostMembreMandature[]
+    @OneToMany(() => PostMembreMandature, (postemembremandature) => postemembremandature.poste)
+    postmembremandatures: PostMembreMandature[]
     @ManyToOne(()=>Arrondissement, arrondissement=>arrondissement.postes)
     @JoinColumn()
     arrondissement:Arrondissement

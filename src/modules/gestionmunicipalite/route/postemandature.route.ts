@@ -3,6 +3,7 @@ import { checkPermission } from "../../../middlewares/auth.middleware";
 import { assignPosteToMandature } from "../controller/postemembremandature.controller";
 import { multerErrorHandler } from "../../../configs/response";
 import { listen, membreListen } from "../../../configs/uploads";
+import { getPostMembreMandature } from "../controller/postemembremandature.controller";
 
 export const PostMandatureMembreRoute = (router: express.Router) => {
   router.post(
@@ -11,6 +12,7 @@ export const PostMandatureMembreRoute = (router: express.Router) => {
     multerErrorHandler,
     assignPosteToMandature
   );
+  router.get('/api/mandature/:mandatureId',getPostMembreMandature) 
 };
 export const uploadSupportFiles = (req: any, res: any, next: any) => {
   const tempUploader = membreListen.any();

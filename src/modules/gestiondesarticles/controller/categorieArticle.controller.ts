@@ -60,38 +60,45 @@ export const createCategorieArticle = async (req: Request, res: Response) => {
 // };
 
 export const getAllCategorieArticle = async (req: Request, res: Response) => {
-    const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, CategorieArticle);
+    const { page, limit, searchTerm, startIndex } = paginationAndRechercheInit(req, CategorieArticle);
 
-    let reque = await myDataSource.getRepository(CategorieArticle)
-        .createQueryBuilder('categorie_article')
-        .where("categorie_article.deletedAt IS NULL");
+    try {
+        let reque = myDataSource.getRepository(CategorieArticle)
+            .createQueryBuilder('categorie_article')
+            .leftJoinAndSelect('categorie_article.sousCategorieArticles', 'sousCategorieArticles') 
+            .leftJoinAndSelect('categorie_article.categorieArticle', 'categorieArticle') 
+            .where('categorie_article.deletedAt IS NULL');
 
-    if (searchTerm) {
-        reque.andWhere(new Brackets(qb => {
-            qb.where(
-                'categorie_article.id LIKE :keyword OR ' +
-                'categorie_article.nom LIKE :keyword OR ' +
-                'categorie_article.description LIKE :keyword', 
-                { keyword: `%${searchTerm}%` }
-            );
-        }));
-    }
+        // Recherche par mot-clé
+        if (searchTerm) {
+            reque.andWhere(new Brackets(qb => {
+                qb.where(
+                    'categorie_article.nom LIKE :keyword OR ' +
+                    'categorie_article.description LIKE :keyword',
+                    { keyword: `%${searchTerm}%` }
+                );
+            }));
+        }
 
-    
-    if(parseInt(req.query.limit as string) > 0){
-        //console.log(limit,"limitlimitlimitlimitlimitlimit");
-        reque.skip(startIndex);
-        reque.take(limit);
-    }
-    reque.getManyAndCount()
-    .then(([data, totalElements]) => {
-        const message = 'La liste des catégories d\'articles a bien été récupérée.';
+        //  Pagination
+        if (parseInt(req.query.limit as string) > 0) {
+            reque.skip(startIndex);
+            reque.take(limit);
+        }
+
+        //  Exécution + comptage total
+        const [data, totalElements] = await reque
+            .orderBy('categorie_article.id', 'DESC')
+            .getManyAndCount();
+
         const totalPages = Math.ceil(totalElements / limit);
+        const message = "La liste des catégories d'articles a bien été récupérée.";
+
         return success(res, 200, { data, totalPages, totalElements, limit }, message);
-    }).catch(error => {
-        const message = `La liste des catégories d'articles n'a pas pu être récupérée. Réessayez dans quelques instants.`;
+    } catch (error) {
+        const message = "La liste des catégories d'articles n'a pas pu être récupérée. Réessayez dans quelques instants.";
         return generateServerErrorCode(res, 500, error, message);
-    });
+    }
 };
 
 export const getAllCategorieArticleChild = async (req: Request, res: Response) => {
