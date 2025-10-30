@@ -65,7 +65,7 @@ app.use(cookieParser());
 // }));
 
 //Autoriser les entrés json
-app.use(bodyParser.json());
+//app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 //Gestion des cors

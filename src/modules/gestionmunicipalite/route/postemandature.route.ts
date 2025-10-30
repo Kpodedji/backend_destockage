@@ -8,22 +8,49 @@ export const PostMandatureMembreRoute = (router: express.Router) => {
   router.post(
     "/api/postmandaturembr",
     uploadSupportFiles,
-    assignPosteToMandature,
+    multerErrorHandler,
+    assignPosteToMandature
   );
 };
 export const uploadSupportFiles = (req: any, res: any, next: any) => {
-  const fields = [];
-  console.log("req.body.assignations", req.body.assignations);
-  if (req.body.assignations) {
-    req.body.assignations.forEach((poste) => {
-      if (poste.membre.id) {
-        //payload[`moduleFichier_${poste.posteId}`] = poste.membre.urlImage;
-        fields.push({ name: `moduleFichier_${poste.posteId}`, maxCount: 1 });
+  const tempUploader = membreListen.any();
+  tempUploader(req, res, (error: any) => {
+    if (error) {
+      console.error("❌ Erreur multer temporaire:", error);
+      return res.status(400).json({ error: "File upload error", details: error.message });
+    }
+    // Maintenant qu'on a req.body, on peut traiter les assignations
+    let assignations = req.body.assignations;
+    if (typeof assignations === 'string') {
+      try {
+        assignations = JSON.parse(assignations);
+      } catch (error) {
+        return res.status(400).json({ error: "Invalid assignations format" });
       }
-    });
-    console.log("fields", fields);
-    const uploader = membreListen.fields(fields);
-    uploader(req, res, next);
-  }
-  next();
+    }
+    
+    if (assignations && Array.isArray(assignations)) {
+      // Réorganiser les fichiers selon les assignations
+      const organizedFiles: any = {};
+      
+      assignations.forEach((assign: any, index: number) => {
+        if (assign.membre?.id == null && assign.posteId) {
+          const expectedFieldName = `image_${assign.posteId}`;
+          
+          // Chercher le fichier correspondant dans req.files
+          if (req.files && Array.isArray(req.files)) {
+            const foundFile = req.files.find((file: any) => file.fieldname === expectedFieldName);
+            if (foundFile) {
+              organizedFiles[expectedFieldName] = [foundFile];
+            }
+          }
+        }
+      });
+      // Remplacer req.files par la version organisée
+      req.files = organizedFiles;
+      next();
+    } else {
+      next();
+    }
+  });
 };

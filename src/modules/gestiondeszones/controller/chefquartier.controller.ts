@@ -7,18 +7,25 @@ import { Quartier } from "../entity/Quartier";
 import { Chefquartier } from "../entity/Chefquartier";
 
 export const createChefQuartier= async  (req: Request, res: Response) =>{
-     console.log("ssssssssssssssss", req.body);
-    if (req["files"]) {
-        for (let i in req["files"]) {
-            req.body[i] = req["files"][i][0].originalname;
-        }
-    }
-    console.log("Fichiers reçus", req["files"]);
-  const {mandatureId, assignations}= req.body;
-    if (!mandatureId || !assignations || assignations.length === 0) {
+    //  console.log("ssssssssssssssss", req.body);
+ let {mandatureId, assignations}= req.body;
+      if (!mandatureId || !assignations) {
       return generateServerErrorCode(res, 400, "Requete invalide", "Aucune assignation trouvée");
     }
     console.log("Données reçues:", req.body);
+    // Parse assignations if it's a string
+  if (typeof assignations === 'string') {
+    try {
+      assignations = JSON.parse(assignations);
+    } catch (error) {
+      console.error("Error parsing assignations:", error);
+      return res.status(400).json({ error: "Invalid assignations format" });
+    }
+  }
+
+  if (!Array.isArray(assignations) || assignations.length === 0) {
+    return generateServerErrorCode(res, 400, "Requête invalide", "Aucune assignation valide trouvée");
+  }
     await myDataSource.manager.transaction(async (transactionalEntityManager) =>{
      const mandature = await transactionalEntityManager.findOne(Mandature, { where: { id: mandatureId } });
      if (!mandature) throw new Error("Mandature introuvable");
@@ -32,16 +39,23 @@ export const createChefQuartier= async  (req: Request, res: Response) =>{
             if (!membreExists) throw new Error(`Le membre avec l'id ${membreId} n'existe pas`);
             
           }else {
+            //Si c'est un nouveau membre
+        console.log(`🆕 Création d'un nouveau membre pour le poste ${assign.quartierId}`);
             const newMembre= new Membre();
             newMembre.nom= assign.membre.nom;
             newMembre.prenom= assign.membre.prenom;
-            if (req["files"] && req["files"]["urlImage"]) {
-            newMembre.urlImage = req["files"]["urlImage"][0].originalname;
-          } else {
-            newMembre.urlImage = assign.membre.urlImage ?? null;
-          }
-           const savedMembre = await transactionalEntityManager.save(newMembre);
-           membreId = savedMembre.id;
+           let imageFileName = null;
+        // 1. Vérifier si on a des fichiers uploadés via multer (multipart)
+         if (req["files"] && req["files"][`image_${assign.quartierId}`]) {
+          const uploadedFile = req["files"][`image_${assign.quartierId}`][0];
+          imageFileName = uploadedFile.originalname;
+          console.log(`📎 Fichier multer trouvé pour poste ${assign.quartierId}:`, imageFileName);
+        }
+           // 3. Vérifier si urlImage est fourni dans assign.membre
+        newMembre.urlImage = imageFileName;
+        console.log(`💾 Sauvegarde membre avec image:`, imageFileName || 'AUCUNE');
+        const savedMembre = await transactionalEntityManager.save(newMembre);
+        membreId = savedMembre.id;
           }
 
           const association= new Chefquartier();
