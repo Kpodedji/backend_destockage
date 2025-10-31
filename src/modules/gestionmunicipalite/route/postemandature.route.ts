@@ -12,7 +12,7 @@ export const PostMandatureMembreRoute = (router: express.Router) => {
     multerErrorHandler,
     assignPosteToMandature
   );
-  router.get('/api/mandature/:mandatureId',getPostMembreMandature) 
+  router.get('/api/mandatures/:mandatureId',getPostMembreMandature) 
 };
 export const uploadSupportFiles = (req: any, res: any, next: any) => {
   const tempUploader = membreListen.any();

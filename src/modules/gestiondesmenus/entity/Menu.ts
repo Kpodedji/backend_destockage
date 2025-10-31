@@ -25,7 +25,7 @@ export class Menu{
     article: Article[]
 
     @ManyToOne(()=>Menu, menu=>menu.menus)
-    @JoinColumn()
+    @JoinColumn({ name: "menuId" })
     menu:Menu
     
     @OneToMany(() => Menu, (menu) => menu.menu, {
