@@ -33,6 +33,7 @@ import { PostMandatureMembreRoute } from "./modules/gestionmunicipalite/route/po
 import { OrganesRoutes } from "./modules/gestionmunicipalite/route/organes.route";
 import { chefquartierRoute } from "./modules/gestiondeszones/route/chefquartier.route";
 import { arrondissementsRoutes } from "./modules/gestiondeszones/route/arrondissement.route";
+import { ContactRoutes } from "./modules/gestiondescontacts/route/contact.route";
 
 require("dotenv").config();
 
@@ -180,6 +181,11 @@ MembreRoutes(app);
 OrganesRoutes(app);
 chefquartierRoute(app);
 arrondissementsRoutes(app);
+
+
+//Contact
+ContactRoutes(app);
+
 
 //Autorisation des entêtes
 app.use((req, res, next) => {

@@ -4,9 +4,14 @@ import { checkPermission } from "../../../middlewares/auth.middleware";
 //import { checkPermission } from "../../../middlewares/auth.middleware";
 
 export const parametresRoutes = (router) => {
-    router.post('/api/parametres', checkPermission('AddParametre'), createParametre);
-    router.get('/api/parametres', checkPermission('ListParametre'), getAllParametres);
-    router.get('/api/parametres/:id', checkPermission('ViewParametre'), getParametre);
-    router.delete('/api/parametres/:id',checkPermission('DeleteParametre'),  deleteParametre);
-    router.put('/api/parametres/:id',checkPermission('EditParametre'),  updateParametre);
+    //  checkPermission('AddParametre'), 
+    router.post('/api/parametres',createParametre);
+    router.get('/api/parametres',  getAllParametres);
+    // checkPermission('ListParametre'),
+    router.get('/api/parametres/:id', getParametre);
+    //  checkPermission('ViewParametre'),
+    router.delete('/api/parametres/:id', deleteParametre);
+    // checkPermission('DeleteParametre'), 
+    router.put('/api/parametres/:id',  updateParametre);
+    // checkPermission('EditParametre'),
 }

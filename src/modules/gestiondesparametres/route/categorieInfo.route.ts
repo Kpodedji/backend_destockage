@@ -3,9 +3,14 @@ import { createCategorieInfo, deleteCategorieInfo, getAllCategorieInfo, getCateg
 import { checkPermission } from '../../../middlewares/auth.middleware';
 
 export  const categorieInfosRoutes =  (router: express.Router) => {
-  router.post('/api/categorieInfos',checkPermission('AddCategorieInfo'), createCategorieInfo);
-  router.get('/api/categorieInfos',checkPermission('ListCategorieInfo'), getAllCategorieInfo);
-  router.get('/api/categorieInfos/:id',checkPermission('ViewCategorieInfo'), getCategorieInfo);
-  router.delete('/api/categorieInfos/:id',checkPermission('DeleteCategorieInfo'),deleteCategorieInfo);
-  router.put('/api/categorieInfos/:id',checkPermission('EditCategorieInfo'), updateCategorieInfo);
+  // ,checkPermission('AddCategorieInfo')
+  router.post('/api/categorieInfos', createCategorieInfo);
+  // checkPermission('ListCategorieInfo'),
+  router.get('/api/categorieInfos', getAllCategorieInfo);
+  // checkPermission('ViewCategorieInfo'),
+  router.get('/api/categorieInfos/:id', getCategorieInfo);
+  // ,checkPermission('DeleteCategorieInfo')
+  router.delete('/api/categorieInfos/:id',deleteCategorieInfo);
+  // checkPermission('EditCategorieInfo'),
+  router.put('/api/categorieInfos/:id', updateCategorieInfo);
 };
