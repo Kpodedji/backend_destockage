@@ -1,7 +1,8 @@
 import { IsNotEmpty } from "class-validator";
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity,JoinTable, JoinColumn, ManyToMany, ManyToOne, OneToMany, PrimaryGeneratedColumn, Timestamp, UpdateDateColumn } from "typeorm";
 import { Media } from "./Media";
 import { Article } from "./Article";
+import { Menu } from "../../gestiondesmenus/entity/Menu";
 
 
 
@@ -51,6 +52,10 @@ export class CategorieArticle{
 
     @OneToMany(()=>CategorieArticle, (categorieArticle)=>categorieArticle.categorieArticle)
     sousCategorieArticles:CategorieArticle[]
+
+    @ManyToMany(() => Menu, (menu) => menu.categorieArticles) 
+    menus: Menu[];
+
     
     @CreateDateColumn()
     createdAt:Timestamp
