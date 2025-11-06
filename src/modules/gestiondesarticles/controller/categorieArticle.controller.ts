@@ -185,6 +185,7 @@ export const updateCategorieArticle = async (req: Request, res: Response) => {
                 id: parseInt(req.params.id),
             },
         });
+        console.log("rrrr",categorie);
 
         if(!categorie) {
             return generateServerErrorCode(res, 400, "L'id n'existe pas", 'Cette categorie existe déjà');
@@ -196,6 +197,7 @@ export const updateCategorieArticle = async (req: Request, res: Response) => {
                 req.body[i] = req["files"][i][0].originalname;
             }
         }
+        
         myDataSource.getRepository(CategorieArticle).merge(categorie, req.body);
 
         const errors = await validate(categorie);
