@@ -34,7 +34,7 @@ import { OrganesRoutes } from "./modules/gestionmunicipalite/route/organes.route
 import { chefquartierRoute } from "./modules/gestiondeszones/route/chefquartier.route";
 import { arrondissementsRoutes } from "./modules/gestiondeszones/route/arrondissement.route";
 import { ContactRoutes } from "./modules/gestiondescontacts/route/contact.route";
-
+import contactRouter from './contact'
 require("dotenv").config();
 
 if (process.env.NODE_ENV !== "prod") {
@@ -206,7 +206,7 @@ app.use((req, res, next) => {
 // app.use("/api", PostMandatureMembreRoute)
 // app.use("/api", MembreRoutes)
 
-
+app.use('/contact', contactRouter);
 /*
 app.use('/api/generationdata', generedatas);
 //auth

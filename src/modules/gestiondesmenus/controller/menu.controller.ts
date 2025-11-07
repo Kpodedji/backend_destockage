@@ -15,8 +15,8 @@ import { Menu } from "../entity/Menu";
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
 import { CategorieArticle } from "../../gestiondesarticles/entity/CategorieArticle";
 import path from "path";
-import fs from "fs"; 
-
+import fs from "fs";
+import { Article } from "../../gestiondesarticles/entity/Article";
 
 // export const createMenu = async (req: Request, res: Response) => {
 //   const menuRepo = myDataSource.getRepository(Menu);
@@ -105,18 +105,11 @@ import fs from "fs";
 //   }
 // };
 
-  export const createMenu = async (req: Request, res: Response) => {
+export const createMenu = async (req: Request, res: Response) => {
   try {
     console.log(" Corps reçu :", req.body);
-   
 
-    const {
-      titre,
-      lien,
-      position,
-      menu_parent_id,
-      categorie_ids
-    } = req.body;
+    const { titre, lien, position, menu_parent_id, categorie_ids } = req.body;
 
     // Gestion des fichiers reçus
     let image: string | null = null;
@@ -131,55 +124,72 @@ import fs from "fs";
       }
     }
 
-    const result = await myDataSource.transaction(async (transactionalEntityManager) => {
-      const menuRepo = transactionalEntityManager.getRepository(Menu);
-      const categorieRepo = transactionalEntityManager.getRepository(CategorieArticle);
+    const result = await myDataSource.transaction(
+      async (transactionalEntityManager) => {
+        const menuRepo = transactionalEntityManager.getRepository(Menu);
+        const categorieRepo =
+          transactionalEntityManager.getRepository(CategorieArticle);
 
-      //  Création du menu
-      const menu = menuRepo.create({
-        titre,
-        lien,
-        position,
-        icone,
-        image
-      });
+        //  Création du menu
+        const menu = menuRepo.create({
+          titre,
+          lien,
+          position,
+          icone,
+          image,
+        });
 
-      //  Gestion du menu parent (s’il y en a un)
-      if (menu_parent_id) {
-        const parent = await menuRepo.findOne({ where: { id: Number(menu_parent_id) } });
-        if (!parent) {
-          throw new Error("Le menu parent sélectionné n'existe pas.");
+        //  Gestion du menu parent (s’il y en a un)
+        if (menu_parent_id) {
+          const parent = await menuRepo.findOne({
+            where: { id: Number(menu_parent_id) },
+          });
+          if (!parent) {
+            throw new Error("Le menu parent sélectionné n'existe pas.");
+          }
+          menu.menu = parent;
         }
-        menu.menu = parent;
-      }
 
-      //  Gestion des catégories
-      if (categorie_ids && Array.isArray(categorie_ids)) {
-        const categories = await categorieRepo.findBy({ id: In(categorie_ids.map(Number)) });
-        if (categories.length === 0) {
-          throw new Error("Aucune catégorie valide trouvée.");
+        //  Gestion des catégories
+        if (categorie_ids && Array.isArray(categorie_ids)) {
+          const categories = await categorieRepo.findBy({
+            id: In(categorie_ids.map(Number)),
+          });
+          if (categories.length === 0) {
+            throw new Error("Aucune catégorie valide trouvée.");
+          }
+          menu.categorieArticles = categories;
         }
-        menu.categorieArticles = categories;
+
+        //  Validation des champs du menu
+        const errors = await validate(menu);
+        if (errors.length > 0) {
+          throw new Error(validateMessage(errors));
+        }
+
+        // Sauvegarde
+        const savedMenu = await menuRepo.save(menu);
+        return savedMenu;
       }
+    );
 
-      //  Validation des champs du menu
-      const errors = await validate(menu);
-      if (errors.length > 0) {
-        throw new Error(validateMessage(errors));
-      }
-
-      // Sauvegarde
-      const savedMenu = await menuRepo.save(menu);
-      return savedMenu;
-    });
-
-    return success(res, 201, result, `Menu "${result.titre}" créé avec succès.`);
+    return success(
+      res,
+      201,
+      result,
+      `Menu "${result.titre}" créé avec succès.`
+    );
   } catch (error: any) {
     console.error(" Erreur transaction:", error);
     if (error.code === "ER_DUP_ENTRY") {
       return generateServerErrorCode(res, 400, error, "Ce menu existe déjà");
     }
-    return generateServerErrorCode(res, 500, error, error.message || "Erreur serveur");
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      error.message || "Erreur serveur"
+    );
   }
 };
 // export const getAllMenu= async (req: Request, res: Response) => {
@@ -242,30 +252,30 @@ export const getAllMenu = async (req: Request, res: Response) => {
 };
 
 export const getMenu = async (req: Request, res: Response) => {
-  await myDataSource.getRepository(Menu).findOne({
-    where: {
-      id: parseInt(req.params.id),
-    },
-    relations :{
-      categorieArticles: true,
-      menu:true
-      
-
-    }
-  }).then(menu => {
-    if (menu === null) {
-      const message = `Le menu demandée n'existe pas. Réessayez avec un autre identifiant`
-      return generateServerErrorCode(res, 400, "L'id n'existe pas", message)
-    }
-    const message = `La menu a bien été trouvée.`
-    return success(res, 200, menu, message);
-  }).catch(error => {
-    const message = ` Le menu n'a pas pu etre récupérée. Réessayez dans quelques instants.`
-    return generateServerErrorCode(res, 500, error, message)
-  })
-}
-
-
+  await myDataSource
+    .getRepository(Menu)
+    .findOne({
+      where: {
+        id: parseInt(req.params.id),
+      },
+      relations: {
+        categorieArticles: true,
+        menu: true,
+      },
+    })
+    .then((menu) => {
+      if (menu === null) {
+        const message = `Le menu demandée n'existe pas. Réessayez avec un autre identifiant`;
+        return generateServerErrorCode(res, 400, "L'id n'existe pas", message);
+      }
+      const message = `La menu a bien été trouvée.`;
+      return success(res, 200, menu, message);
+    })
+    .catch((error) => {
+      const message = ` Le menu n'a pas pu etre récupérée. Réessayez dans quelques instants.`;
+      return generateServerErrorCode(res, 500, error, message);
+    });
+};
 
 interface MulterRequest extends Request {
   files?: {
@@ -286,7 +296,12 @@ export const updateMenu = async (req: MulterRequest, res: Response) => {
     });
 
     if (!menu) {
-      return generateServerErrorCode(res, 404, null, "Le menu spécifié n'existe pas.");
+      return generateServerErrorCode(
+        res,
+        404,
+        null,
+        "Le menu spécifié n'existe pas."
+      );
     }
 
     console.log("req.body:", req.body);
@@ -301,9 +316,16 @@ export const updateMenu = async (req: MulterRequest, res: Response) => {
 
     // Menu parent
     if (menu_parent_id && menu_parent_id !== "null") {
-      const parent = await menuRepo.findOne({ where: { id: parseInt(menu_parent_id) } });
+      const parent = await menuRepo.findOne({
+        where: { id: parseInt(menu_parent_id) },
+      });
       if (!parent) {
-        return generateServerErrorCode(res, 400, null, "Le menu parent sélectionné n'existe pas.");
+        return generateServerErrorCode(
+          res,
+          400,
+          null,
+          "Le menu parent sélectionné n'existe pas."
+        );
       }
       menu.menu = parent;
     } else {
@@ -318,7 +340,9 @@ export const updateMenu = async (req: MulterRequest, res: Response) => {
       } else {
         categorieIdsArray = [parseInt(categorie_ids)];
       }
-      const categories = await categorieRepo.findBy({ id: In(categorieIdsArray) });
+      const categories = await categorieRepo.findBy({
+        id: In(categorieIdsArray),
+      });
       menu.categorieArticles = categories;
     } else {
       menu.categorieArticles = [];
@@ -328,7 +352,12 @@ export const updateMenu = async (req: MulterRequest, res: Response) => {
     if (req.files?.["image"] && req.files["image"][0]) {
       const imageFile = req.files["image"][0];
       if (menu.image) {
-        const oldPath = path.join(process.cwd(), "uploads", "menus", menu.image);
+        const oldPath = path.join(
+          process.cwd(),
+          "uploads",
+          "menus",
+          menu.image
+        );
         if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
       }
       menu.image = imageFile.filename;
@@ -338,7 +367,12 @@ export const updateMenu = async (req: MulterRequest, res: Response) => {
     if (req.files?.["icone"] && req.files["icone"][0]) {
       const iconeFile = req.files["icone"][0];
       if (menu.icone) {
-        const oldPath = path.join(process.cwd(), "uploads", "menus", menu.icone);
+        const oldPath = path.join(
+          process.cwd(),
+          "uploads",
+          "menus",
+          menu.icone
+        );
         if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
       }
       menu.icone = iconeFile.filename;
@@ -353,14 +387,22 @@ export const updateMenu = async (req: MulterRequest, res: Response) => {
     // Sauvegarde
     const updatedMenu = await menuRepo.save(menu);
 
-    return success(res, 200, updatedMenu, `Le menu "${menu.titre}" a été mis à jour avec succès.`);
+    return success(
+      res,
+      200,
+      updatedMenu,
+      `Le menu "${menu.titre}" a été mis à jour avec succès.`
+    );
   } catch (error: any) {
     console.error("Erreur lors de la mise à jour du menu:", error);
-    return generateServerErrorCode(res, 500, error, error.message || "Erreur serveur");
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      error.message || "Erreur serveur"
+    );
   }
 };
-
-
 
 export const deleteMenu = async (req: Request, res: Response) => {
   const id = parseInt(req.params.id);
@@ -389,14 +431,12 @@ export const deleteMenu = async (req: Request, res: Response) => {
       null,
       `Le menu "${menu.titre}" et ses sous-menus ont été supprimés avec succès.`
     );
-
   } catch (error: any) {
     console.error("Erreur lors de la suppression du menu:", error);
     const message = `Le menu n'a pas pu être supprimé. Réessayez dans quelques instants.`;
     return generateServerErrorCode(res, 500, error, message);
   }
 };
-
 
 export const getAllSousMenus = async (req: Request, res: Response) => {
   try {
@@ -409,5 +449,75 @@ export const getAllSousMenus = async (req: Request, res: Response) => {
     return success(res, 200, sousMenus, "Tous les sous-menus récupérés");
   } catch (error: any) {
     return generateServerErrorCode(res, 500, error, "Erreur serveur");
+  }
+};
+
+export const getArticlesByMenuId = async (req: Request, res: Response) => {
+  const menuId = parseInt(req.params.id);
+
+  if (isNaN(menuId)) {
+    return res.status(400).json({
+      success: false,
+      message: "L'ID du menu doit être un nombre valide.",
+    });
+  }
+
+  try {
+    const menuRepo = myDataSource.getRepository(Menu);
+    const categorieRepo = myDataSource.getRepository(CategorieArticle);
+    const articleRepo = myDataSource.getRepository(Article);
+
+    // 1️⃣ Vérifier que le menu existe
+    const menu = await menuRepo.findOne({
+      where: { id: menuId, deletedAt: IsNull() },
+    });
+
+    if (!menu) {
+      return res.status(404).json({
+        success: false,
+        message: `Aucun menu trouvé pour l'ID ${menuId}.`,
+      });
+    }
+
+    // 2️⃣ Récupérer les catégories associées à ce menu
+    const categories = await categorieRepo
+      .createQueryBuilder("categorie")
+      .innerJoin("categorie.menus", "menu")
+      .where("menu.id = :menuId", { menuId })
+      .andWhere("categorie.deletedAt IS NULL")
+      .select(["categorie.id", "categorie.nom"])
+      .getMany();
+
+    if (categories.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "Aucune catégorie liée à ce menu.",
+        data: { menu, categories: [], articles: [] },
+      });
+    }
+
+    const categorieIds = categories.map((cat) => cat.id);
+    console.log("Catégories trouvées :", categorieIds);
+    // 3️⃣ Récupérer les articles appartenant à ces catégories
+    const articles = await articleRepo
+      .createQueryBuilder("article")
+      .leftJoinAndSelect("article.categorieArticle", "categorie")
+      .where("article.categorieArticleId IN (:...categorieIds)", { categorieIds })
+      .andWhere("article.deletedAt IS NULL")
+      .orderBy("article.datePublication", "DESC")
+      .getMany();
+
+    return res.status(200).json({
+      success: true,
+      message: `Articles du menu '${menu.titre}' récupérés avec succès.`,
+      data: { menu, categories, articles },
+    });
+  } catch (error) {
+    console.error("Erreur lors de la récupération des articles du menu :", error);
+    return res.status(500).json({
+      success: false,
+      message: "Erreur serveur lors de la récupération des articles du menu.",
+      error: error instanceof Error ? error.message : error,
+    });
   }
 };

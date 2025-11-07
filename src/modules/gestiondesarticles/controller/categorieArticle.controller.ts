@@ -67,6 +67,7 @@ export const getAllCategorieArticle = async (req: Request, res: Response) => {
             .createQueryBuilder('categorie_article')
             .leftJoinAndSelect('categorie_article.sousCategorieArticles', 'sousCategorieArticles') 
             .leftJoinAndSelect('categorie_article.categorieArticle', 'categorieArticle') 
+            
             .where('categorie_article.deletedAt IS NULL');
 
         // Recherche par mot-clé
