@@ -226,53 +226,43 @@ export const getCategorieArticle = async (req: Request, res: Response) => {
 // }
 
 export const updateCategorieArticle = async (req: Request, res: Response) => {
-  try {
-    const categorie = await myDataSource
-      .getRepository(CategorieArticle)
-      .findOne({
-        where: {
-          id: parseInt(req.params.id),
-        },
-      });
+    try {
+        const categorie = await myDataSource.getRepository(CategorieArticle).findOne({
+            where: {
+                id: parseInt(req.params.id),
+            },
+        });
+        console.log("rrrr",categorie);
 
-    if (!categorie) {
-      return generateServerErrorCode(
-        res,
-        400,
-        "L'id n'existe pas",
-        "Cette categorie existe déjà"
-      );
+        if(!categorie) {
+            return generateServerErrorCode(res, 400, "L'id n'existe pas", 'Cette categorie existe déjà');
+        }
+
+        if(req["files"]){
+            for(let i in req["files"]){
+                console.log("IIIIIIII",req["files"][i]);
+                req.body[i] = req["files"][i][0].originalname;
+            }
+        }
+        
+        myDataSource.getRepository(CategorieArticle).merge(categorie, req.body);
+
+        const errors = await validate(categorie);
+        if (errors.length > 0) {
+            const message = validateMessage(errors);
+            return generateServerErrorCode(res, 400, errors, message);
+        }
+
+        await myDataSource.getRepository(CategorieArticle).update(categorie.id, categorie);
+
+        const successMessage = `La catégorie ${categorie.id} a bien été modifié.`;
+        return success(res, 200, categorie, successMessage);
+    } catch (error) {
+        return generateServerErrorCode(res, 500, error, `La catégorie n'a pas pu être modifié. Réessayez dans quelques instants.`);
+    }
     }
 
-    if (req["files"]) {
-      for (let i in req["files"]) {
-        console.log("IIIIIIII", req["files"][i]);
-        req.body[i] = req["files"][i][0].originalname;
-      }
-    }
-    myDataSource.getRepository(CategorieArticle).merge(categorie, req.body);
-
-    const errors = await validate(categorie);
-    if (errors.length > 0) {
-      const message = validateMessage(errors);
-      return generateServerErrorCode(res, 400, errors, message);
-    }
-
-    await myDataSource
-      .getRepository(CategorieArticle)
-      .update(categorie.id, categorie);
-
-    const successMessage = `La catégorie ${categorie.id} a bien été modifié.`;
-    return success(res, 200, categorie, successMessage);
-  } catch (error) {
-    return generateServerErrorCode(
-      res,
-      500,
-      error,
-      `La catégorie n'a pas pu être modifié. Réessayez dans quelques instants.`
-    );
-  }
-};
+    
 
 export const deleteCategorieArticle = async (req: Request, res: Response) => {
   const resultat = await checkRelationsOneToMany(

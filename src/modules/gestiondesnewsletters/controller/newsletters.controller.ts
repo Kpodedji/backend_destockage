@@ -10,31 +10,39 @@ import { Newsletters } from "../entity/Newsletters";
 
 
 export const createNewsletters = async (req: Request, res: Response) => {
+    // Ajouter le statut par défaut
+    req.body.estAbonne = true;
+
     const newsletters = myDataSource.getRepository(Newsletters).create(req.body);
-    const errors = await validate(newsletters)
+
+    const errors = await validate(newsletters);
     if (errors.length > 0) {
         const message = validateMessage(errors);
-        return generateServerErrorCode(res,400,errors,message)
+        return generateServerErrorCode(res, 400, errors, message);
     }
+
     await myDataSource.getRepository(Newsletters).save(newsletters)
     .then(newsletters => {
-        const message = `La newsletters ${req.body.email} a bien été créée.`
-        return success(res,201, message,message);
+        const message = `La newsletter ${req.body.email}  vient de s'abonner.`;
+        return success(res, 201, message, message);
     })
     .catch(error => {
         if(error instanceof ValidationError) {
-            return generateServerErrorCode(res,400,error,'Ce mail existe déjà.')
+            return generateServerErrorCode(res, 400, error, 'Ce mail existe déjà.');
         }
         if(error.code == "ER_DUP_ENTRY") {
-            return generateServerErrorCode(res,400,error,'Ce mail existe déjà.')
+            return generateServerErrorCode(res, 400, error, 'Ce mail existe déjà.');
         }
-        const message = `La newsletters n'a pas pu être ajoutée. Réessayez dans quelques instants.`
-        return generateServerErrorCode(res,500,error,message)
-    })
+        const message = `La newsletter n'a pas pu être ajoutée. Réessayez dans quelques instants.`;
+        return generateServerErrorCode(res, 500, error, message);
+    });
 }
 
 export const getAllNewsletters = async (req: Request, res: Response) => {
      await myDataSource.getRepository(Newsletters).find({
+        order: {
+                id: "DESC", 
+            },
          relations:{
              
          }
@@ -160,3 +168,24 @@ export const deleteNewsletters = async (req: Request, res: Response) => {
         return generateServerErrorCode(res,500,error,message)
     })
 }
+
+export const switchNewsletters = async (req: Request, res: Response) => {
+    try {
+        const newsletterId = parseInt(req.params.id);
+        const newslettersToUpdate = await myDataSource.getRepository(Newsletters).findOneBy({ id: newsletterId });
+
+        if (!newslettersToUpdate) {
+            return generateServerErrorCode(res, 400, "L'id n'existe pas", 'Ce newsletter nexiste pas');
+        }
+
+        newslettersToUpdate.estAbonne = !newslettersToUpdate.estAbonne;
+        await myDataSource.getRepository(Newsletters).save(newslettersToUpdate);
+
+        const statusMessage = newslettersToUpdate.estAbonne ? 'abonné' : 'désabonné';
+        const successMessage = `Le newsletter a bien été ${statusMessage}.`;
+        return success(res, 200,newslettersToUpdate, successMessage);
+    } catch (error) {
+        return generateServerErrorCode(res, 500, error, `Le newsletter n'a pas pu être mis à jour. Réessayez dans quelques instants.`);
+    }
+}
+

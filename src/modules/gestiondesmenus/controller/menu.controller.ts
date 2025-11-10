@@ -226,10 +226,12 @@ export const getAllMenu = async (req: Request, res: Response) => {
     .getRepository(Menu)
     .createQueryBuilder("menu")
     .leftJoinAndSelect("menu.menus", "subMenu")
+    .leftJoinAndSelect("menu.menu", "parentMenu")
     .orderBy("menu.position", "ASC")
     .addOrderBy("subMenu.position", "ASC")
     .where("menu.deletedAt IS NULL")
     .andWhere("menu.menu IS NULL");
+
 
   if (searchQueries.length > 0) {
     reque.andWhere(
