@@ -20,6 +20,9 @@ export class Article{
     urlImage:string
 
     @Column({nullable:true})
+    video : string
+
+    @Column({nullable:true})
     icone:string
 
     @Column({nullable:true})

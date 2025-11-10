@@ -4,6 +4,7 @@ import { checkPermission } from '../../../middlewares/auth.middleware';
 import { listen } from '../../../configs/uploads';
 import { deleteMedia } from '../controller/media.controller';
 import { multerErrorHandler } from '../../../configs/response';
+import upload from '../../../middlewares/upload.middleware';
 
 export  const articlesRoutes =  (router: express.Router) => {
   router.post('/api/articles', listen.fields([{ name: 'urlImage', maxCount: 1 },{ name: 'icone', maxCount: 1 },{name:"autreFichier[]", maxCount: 1000000}]), createArticle,multerErrorHandler);
