@@ -5,6 +5,9 @@ import { Membre } from "../../gestionmunicipalite/entity/membres";
 import { Mandature } from "../../gestionmunicipalite/entity/mandature";
 import { Quartier } from "../entity/Quartier";
 import { Chefquartier } from "../entity/Chefquartier";
+import { Brackets } from "typeorm";
+import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
+
 
 export const createChefQuartier= async  (req: Request, res: Response) =>{
     //  console.log("ssssssssssssssss", req.body);
@@ -77,3 +80,4 @@ export const createChefQuartier= async  (req: Request, res: Response) =>{
         return generateServerErrorCode(res, 500, error, "Erreur lors de l'attribution des postes à la mandature");
     });
 }
+

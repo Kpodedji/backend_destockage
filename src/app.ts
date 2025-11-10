@@ -94,8 +94,9 @@ app.use(
 );
 
 //gestion des fichier static
-app.use("/uploads", express.static("uploads"));
 
+app.use("/uploads", express.static("uploads"));
+app.use("/uploads/membres", express.static("../uploads/membres"));
 //Gestion des visiteurs
 // app.use(
 //   session({
