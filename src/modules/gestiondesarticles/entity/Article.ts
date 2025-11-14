@@ -43,7 +43,7 @@ export class Article{
     @Column('longtext',{nullable:true})
     metaDescription:string
 
-    @Column('longtext', {nullable:false})
+    @Column('longtext', {nullable:true})
     contenu:string
 
     @OneToMany(() => ArticleTag, articletag => articletag.article)

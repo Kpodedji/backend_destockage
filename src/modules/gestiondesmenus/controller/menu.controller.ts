@@ -355,6 +355,7 @@ export const getMenu = async (req: Request, res: Response) => {
       relations: {
         categorieArticles: true,
         menu: true,
+        
       },
     })
     .then((menu) => {
@@ -362,6 +363,8 @@ export const getMenu = async (req: Request, res: Response) => {
         const message = `Le menu demandée n'existe pas. Réessayez avec un autre identifiant`;
         return generateServerErrorCode(res, 400, "L'id n'existe pas", message);
       }
+      const image = menu.image || menu.menu?.image || null;
+      menu.image = image;
       const message = `La menu a bien été trouvée.`;
       return success(res, 200, menu, message);
     })
@@ -370,6 +373,38 @@ export const getMenu = async (req: Request, res: Response) => {
       return generateServerErrorCode(res, 500, error, message);
     });
 };
+
+export const getSousMenu = async (req: Request, res: Response) => {
+  try {
+    const id = parseInt(req.params.menuId);
+
+    // if (isNaN(id)) {
+    //   const message = "L'identifiant du menu est invalide.";
+    //   return generateServerErrorCode(res, 400, "ID invalide", message);
+    // }
+
+    const menu = await myDataSource.getRepository(Menu).findOne({
+      where: { id },
+      relations: {
+        categorieArticles: true, 
+        menus: true, 
+      },
+    });
+
+    if (!menu) {
+      const message = `Le menu demandé n'existe pas. Réessayez avec un autre identifiant.`;
+      return generateServerErrorCode(res, 404, "L'id n'existe pas", message);
+    }
+
+    const message = `Le menu a bien été trouvé.`;
+    return success(res, 200, menu, message);
+
+  } catch (error) {
+    const message = `Le menu n'a pas pu être récupéré. Réessayez dans quelques instants.`;
+    return generateServerErrorCode(res, 500, error, message);
+  }
+};
+
 
 interface MulterRequest extends Request {
   files?: {

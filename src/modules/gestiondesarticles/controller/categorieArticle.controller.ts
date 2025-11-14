@@ -102,6 +102,16 @@ export const getAllCategorieArticle = async (req: Request, res: Response) => {
   reque.andWhere("LOWER(categorie_article.isService) = LOWER(:isService)", { isService });
 }
 
+        // Recherche par mot-clé
+        if (searchTerm) {
+            reque.andWhere(
+            
+                
+                "(categorie_article.nom LIKE :keyword OR categorie_article.description LIKE :keyword OR sousCategorieArticles.nom LIKE :keyword OR sousCategorieArticles.description LIKE :keyword",
+                { keyword: `%${searchTerm}%` }
+                );
+            }
+        
 
     // Recherche par mot-clé
     if (searchTerm) {
@@ -169,6 +179,50 @@ export const getAllCategorieArticleChild = async (
       //res.status(500).json({ message, data: error })
       return generateServerErrorCode(res, 500, error, message);
     });
+};
+
+export const getAllServices = async (req: Request, res: Response) => {
+    const searchTerm = req.query.searchTerm ? String(req.query.searchTerm).trim() : null;
+
+    console.log("🔹 Query params reçus :", req.query);
+    console.log("🔹 searchTerm :", searchTerm);
+
+    try {
+        const reque = myDataSource.getRepository(CategorieArticle)
+            .createQueryBuilder('categorie_article')
+            .leftJoinAndSelect('categorie_article.sousCategorieArticles', 'sousCategorieArticles')
+            .leftJoinAndSelect('categorie_article.categorieArticle', 'categorieArticle')
+            .where('categorie_article.deletedAt IS NULL');
+
+        // Recherche par mot-clé
+        if (searchTerm) {
+            console.log("🔹 Ajout du filtre de recherche au QueryBuilder");
+            reque.andWhere(
+                `(
+                  sousCategorieArticles.nom LIKE :keyword
+                  OR sousCategorieArticles.description LIKE :keyword)`,
+                { keyword: `%${searchTerm}%` }
+            );
+        } else {
+            console.log("🔹 Aucun searchTerm fourni, récupération de toutes les catégories");
+        }
+
+        // Exécution + comptage total
+        const [data, totalElements] = await reque
+            .orderBy('categorie_article.id', 'DESC')
+            .getManyAndCount();
+
+        console.log("🔹 Nombre de catégories récupérées :", data.length);
+        console.log("🔹 Total éléments trouvés :", totalElements);
+
+        const message = "La liste des catégories d'articles a bien été récupérée.";
+        return success(res, 200, { data, totalElements }, message);
+
+    } catch (error) {
+        console.error("❌ Erreur lors de la récupération des catégories :", error);
+        const message = "La liste des catégories d'articles n'a pas pu être récupérée. Réessayez dans quelques instants.";
+        return generateServerErrorCode(res, 500, error, message);
+    }
 };
 
 export const getCategorieArticle = async (req: Request, res: Response) => {
@@ -259,11 +313,9 @@ export const updateCategorieArticle = async (req: Request, res: Response) => {
         return success(res, 200, categorie, successMessage);
     } catch (error) {
         return generateServerErrorCode(res, 500, error, `La catégorie n'a pas pu être modifié. Réessayez dans quelques instants.`);
-    }
-    }
-
-    
-
+    }   
+}
+  
 export const deleteCategorieArticle = async (req: Request, res: Response) => {
   const resultat = await checkRelationsOneToMany(
     "CategorieArticle",
