@@ -99,6 +99,8 @@ app.use(
 
 app.use("/uploads", express.static("uploads"));
 app.use("/uploads/membres", express.static("../uploads/membres"));
+app.use("/uploads/partenaires", express.static("../uploads/partenaires"));
+
 //Gestion des visiteurs
 // app.use(
 //   session({

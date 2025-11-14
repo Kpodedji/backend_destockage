@@ -194,7 +194,7 @@ export const getPostMembreMandature = async (req: Request, res: Response) => {
   try {
     const mandatureId = Number(req.params.mandatureId);
 
-    // ✅ Vérification du paramètre
+    // Vérification du paramètre
     if (!mandatureId || isNaN(mandatureId)) {
       return generateServerErrorCode(
         res,
@@ -280,3 +280,199 @@ export const getPostMembreMandature = async (req: Request, res: Response) => {
     );
   }
 };
+
+export const getPMM = async (req: Request, res: Response) => {
+  await myDataSource
+    .getRepository(PostMembreMandature)
+    .findOne({
+      where: {
+        id: parseInt(req.params.id),
+      },
+      relations: {
+        poste: true,
+        membre: true,
+        mandature: true,
+      },
+    })
+    .then((postemm) => {
+      if (postemm === null) {
+        const message = `Les données demandées n'existe pas. Réessayez avec un autre identifiant`;
+        return generateServerErrorCode(res, 400, "L'id n'existe pas", message);
+      }
+      const message = `Données trouvées.`;
+      return success(res, 200, postemm, message);
+    })
+    .catch((error) => {
+      const message = ` La donnée n'a pas pu etre récupérée. Réessayez dans quelques instants.`;
+      return generateServerErrorCode(res, 500, error, message);
+    });
+};
+
+export const updatePMM = async (req: Request, res: Response) => {
+  try {
+    const { posteId, membreId, mandatureId, nouveauMembre } = req.body;
+    const id = parseInt(req.params.id);
+
+    const pmmRepo = myDataSource.getRepository(PostMembreMandature);
+    const posteRepo = myDataSource.getRepository(Postes);
+    const membreRepo = myDataSource.getRepository(Membre);
+    const mandatureRepo = myDataSource.getRepository(Mandature);
+
+    // Récupération du PMM existant
+    const pmm = await pmmRepo.findOne({
+      where: { id },
+      relations: ["poste", "membre", "mandature"],
+    });
+
+    if (!pmm) {
+      return generateServerErrorCode(
+        res,
+        400,
+        "L'id n'existe pas",
+        "Réessayez"
+      );
+    }
+
+    // Chargement des entités liées
+    const poste = await posteRepo.findOne({
+      where: { id: posteId },
+      relations: ["organe"],
+    });
+
+    const mandature = await mandatureRepo.findOneBy({ id: mandatureId });
+
+    if (!poste || !mandature) {
+      return generateServerErrorCode(
+        res,
+        400,
+        "Le poste ou la mandature n'existe pas",
+        "Vérifiez les IDs"
+      );
+    }
+
+    //Gestion du membre
+    let membre = null;
+
+    if (membreId) {
+      membre = await membreRepo.findOneBy({ id: membreId });
+    }
+
+    if (!membre && nouveauMembre) {
+      membre = membreRepo.create({
+        nom: nouveauMembre.nom,
+        prenom: nouveauMembre.prenom,
+        urlImage: nouveauMembre.urlImage,
+      });
+      await membreRepo.save(membre);
+    }
+    console.log(" Poste:", poste);
+    console.log("Mandature:", mandature);
+    console.log("Membre:", membre);
+
+    if (!membre) {
+      return generateServerErrorCode(
+        res,
+        400,
+        "Aucun membre valide fourni",
+        "Soit fournissez membreId, soit un objet nouveauMembre"
+      );
+    }
+
+    //Vérifier si la combinaison exacte existe déjà
+    const doublon = await pmmRepo.findOne({
+      where: {
+        poste: { id: poste.id },
+        membre: { id: membre.id },
+        mandature: { id: mandature.id },
+      },
+    });
+
+    if (doublon && doublon.id !== pmm.id) {
+      return generateServerErrorCode(
+        res,
+        400,
+        "Cette assignation existe déjà",
+        "Impossible de créer un doublon."
+      );
+    }
+
+    //Vérifier que le membre n’a pas déjà un autre poste dans le même organe
+    const conflit = await pmmRepo
+      .createQueryBuilder("pmm")
+      .leftJoin("pmm.poste", "poste")
+      .where("pmm.membreId = :membreId", { membreId: membre.id })
+      .andWhere("pmm.mandatureId = :mandatureId", { mandatureId: mandature.id })
+      .andWhere("poste.organeId = :organeId", { organeId: poste.organe.id })
+      .andWhere("pmm.id != :id", { id })
+      .getOne();
+
+    if (conflit) {
+      return generateServerErrorCode(
+        res,
+        400,
+        "Conflit détecté",
+        `Le membre ${membre.nom} ${membre.prenom} occupe déjà un poste dans cet organe pour cette mandature.`
+      );
+    }
+
+    //Mise à jour
+    pmm.poste = poste;
+    pmm.membre = membre;
+    pmm.mandature = mandature;
+
+    const errors = await validate(pmm);
+    if (errors.length > 0) {
+      const message = validateMessage(errors);
+      return generateServerErrorCode(res, 400, errors, message);
+    }
+
+    await pmmRepo.save(pmm);
+
+    const message = `La modification de l'assignation ${pmm.id} a bien été effectuée.`;
+    return success(res, 200, pmm, message);
+  } catch (error: any) {
+    console.error("Erreur updatePMM:", error);
+
+    if (error.code === "ER_DUP_ENTRY") {
+      return generateServerErrorCode(
+        res,
+        400,
+        error,
+        "Conflit : doublon détecté."
+      );
+    }
+
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "La modification n'a pas pu être effectuée. Réessayez plus tard."
+    );
+  }
+};
+
+
+export const deletePMM = async (req: Request, res: Response) => {
+   const pmm= await myDataSource.getRepository(PostMembreMandature).findOne(
+        {
+            where: {
+                id: parseInt(req.params.id),
+            }
+        }
+     ) .then(pmm => {
+        if(pmm === null) {
+            const message= `La relation pooste-membre-mandature demandée n'existe pas. Réessayez avec un autre identifiant.`
+            return generateServerErrorCode(res,400,"L'id n'existe pas",message);
+        }
+         else {
+            myDataSource.getRepository(PostMembreMandature).softRemove(pmm)
+            .then(_ => {
+                const message= `La  relation pooste-membre-mandature avec l'identifiant n°${pmm.id} a bien été supprimé`
+                return success(res,200, pmm,message);
+            })
+        }
+     }).catch(error => {
+        const message = `La relation pooste-membre-mandature n'a pas pu être supprimée. Réessayez dans quelques instants.`
+        return generateServerErrorCode(res,500,error,message)
+    })
+}

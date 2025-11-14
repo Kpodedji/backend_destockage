@@ -11,8 +11,8 @@ export class Chefquartier {
     @PrimaryGeneratedColumn()
     id: number
 
-    @Column({ nullable: false })
-    @IsNotEmpty({ message: "Le libellé est obligatoire" })
+    @Column({ nullable: true })
+    // @IsNotEmpty({ message: "Le libellé est obligatoire" })
     libelle: string
 
     @ManyToOne(() => Membre, (membre) => membre.chefquartiers)

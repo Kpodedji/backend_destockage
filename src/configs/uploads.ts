@@ -53,7 +53,22 @@ const membrestorage = multer.diskStorage({
   }
 });
 
-
+const partenairestorage= multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/partenaires");
+  },
+  filename: function (req, file, cb) {
+    const nmbre = file.originalname.split(".");
+    file.originalname = fileNameGenerate(nmbre[nmbre.length - 1]);
+    cb(null, file.originalname);
+    // files.push(file);
+  }
+})
+export const partenaireUpload = multer({
+  storage: partenairestorage,
+  // facultatif — tu peux l’enlever si tu veux tout accepter
+  limits: { fileSize: 10 * 1024 * 1024 }, // limite à 10 Mo
+})
 // const fileFilter = (req: any, file: any, cb: any) => {
 //   const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
 //   const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
@@ -191,3 +206,11 @@ export const membreListen = multer({
   },
   fileFilter: fileFilter
 });
+
+export const partenaireListen= multer({
+  storage: partenairestorage,
+  limits: {
+    fileSize: 1024 * 1024 * 10 //10Mo
+  },
+  fileFilter: fileFilter
+})

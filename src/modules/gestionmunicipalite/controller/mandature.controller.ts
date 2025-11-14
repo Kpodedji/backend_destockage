@@ -66,7 +66,7 @@ export const getAllMandature = async (req: Request, res: Response) => {
     //Calcul du total de pages
     const totalPages = Math.ceil(totalElements / limit);
 
-    //Réponse standardisée
+    // Réponse standardisée
     const message = "La liste des mandatures a bien été récupérée.";
     return success(res, 200, { data, totalPages, totalElements, limit }, message);
   } catch (error) {

@@ -219,9 +219,99 @@ export const createMenu = async (req: Request, res: Response) => {
 //     })
 // };
 
+// export const getAllMenu = async (req: Request, res: Response) => {
+//   const { page, limit, searchTerm, searchQueries, startIndex } =
+//     paginationAndRechercheInit(req, Menu);
+
+//   try {
+//     const reque = myDataSource
+//       .getRepository(Menu)
+//       .createQueryBuilder("menu")
+//       .leftJoinAndSelect("menu.menus", "subMenu")
+//       .leftJoinAndSelect("menu.menu", "parentMenu")
+//       .orderBy("menu.position", "ASC")
+//       .addOrderBy("subMenu.position", "ASC")
+//       .where("menu.deletedAt IS NULL")
+//       .andWhere("menu.menu IS NULL");
+
+//     if (searchQueries.length > 0) {
+//       reque.andWhere(
+//         new Brackets((qb) => {
+//           qb.where(searchQueries.join(" OR "), { keyword: `%${searchTerm}%` });
+//         })
+//       );
+//     }
+
+//     // Pagination
+//     reque.skip(startIndex).take(limit);
+
+//     const [data, totalMenusParents] = await reque.getManyAndCount();
+
+//     // ⚙️ Calcul du vrai total = parents + sous-menus
+//     const totalElements = data.reduce(
+//       (acc, menu) => acc + 1 + (menu.menus ? menu.menus.length : 0),
+//       0
+//     );
+
+//     const totalPages = Math.ceil(totalElements / limit);
+
+//     const message = "La liste des menus a bien été récupérée.";
+//     return success(res, 200, { data, totalPages, totalElements, limit }, message);
+//   } catch (error) {
+//     const message = `La liste des menus n'a pas pu être récupérée. Réessayez dans quelques instants.`;
+//     return generateServerErrorCode(res, 500, error, message);
+//   }
+// };
+
+export const getAllMenus = async (req: Request, res: Response) => {
+  const { page, limit, searchTerm, searchQueries, startIndex } =
+    paginationAndRechercheInit(req, Menu);
+
+  try {
+    //on récupère TOUS les menus (parents + enfants)
+    const reque = myDataSource
+      .getRepository(Menu)
+      .createQueryBuilder("menu")
+      .leftJoinAndSelect("menu.menus", "subMenu")
+      .leftJoinAndSelect("menu.menu", "parentMenu")
+      .orderBy("menu.id", "ASC")
+      .addOrderBy("subMenu.position", "ASC")
+      .where("menu.deletedAt IS NULL");
+
+    //Filtrage recherche
+    if (searchQueries.length > 0) {
+      reque.andWhere(
+        new Brackets((qb) => {
+          qb.where(searchQueries.join(" OR "), { keyword: `%${searchTerm}%` });
+        })
+      );
+    }
+
+    //Exécution : on récupère tout (sans pagination pour bien compter)
+    const allMenus = await reque.getMany();
+
+    //Supprimer les doublons possibles dus au leftJoin
+    const uniqueMenus = allMenus.filter(
+      (menu, index, self) => index === self.findIndex((m) => m.id === menu.id)
+    );
+
+    //Pagination manuelle sur l’ensemble des menus
+    const totalElements = uniqueMenus.length;
+    const totalPages = Math.ceil(totalElements / limit);
+    const data = uniqueMenus.slice(startIndex, startIndex + limit);
+
+    //Réponse finale
+    const message = "La liste des menus a bien été récupérée.";
+    return success(res, 200, { data, totalPages, totalElements, limit }, message);
+  } catch (error) {
+    const message = `La liste des menus n'a pas pu être récupérée. Réessayez dans quelques instants.`;
+    return generateServerErrorCode(res, 500, error, message);
+  }
+};
+
 export const getAllMenu = async (req: Request, res: Response) => {
   const { searchTerm, searchQueries } = paginationAndRechercheInit(req, Menu);
-
+ 
   const reque = await myDataSource
     .getRepository(Menu)
     .createQueryBuilder("menu")
@@ -231,8 +321,8 @@ export const getAllMenu = async (req: Request, res: Response) => {
     .addOrderBy("subMenu.position", "ASC")
     .where("menu.deletedAt IS NULL")
     .andWhere("menu.menu IS NULL");
-
-
+ 
+ 
   if (searchQueries.length > 0) {
     reque.andWhere(
       new Brackets((qb) => {
@@ -240,7 +330,7 @@ export const getAllMenu = async (req: Request, res: Response) => {
       })
     );
   }
-
+ 
   reque
     .getMany()
     .then((data) => {
@@ -252,6 +342,8 @@ export const getAllMenu = async (req: Request, res: Response) => {
       return generateServerErrorCode(res, 500, error, message);
     });
 };
+ 
+
 
 export const getMenu = async (req: Request, res: Response) => {
   await myDataSource
@@ -504,7 +596,9 @@ export const getArticlesByMenuId = async (req: Request, res: Response) => {
     const articles = await articleRepo
       .createQueryBuilder("article")
       .leftJoinAndSelect("article.categorieArticle", "categorie")
-      .where("article.categorieArticleId IN (:...categorieIds)", { categorieIds })
+      .where("article.categorieArticleId IN (:...categorieIds)", {
+        categorieIds,
+      })
       .andWhere("article.deletedAt IS NULL")
       .orderBy("article.datePublication", "DESC")
       .getMany();
@@ -515,7 +609,10 @@ export const getArticlesByMenuId = async (req: Request, res: Response) => {
       data: { menu, categories, articles },
     });
   } catch (error) {
-    console.error("Erreur lors de la récupération des articles du menu :", error);
+    console.error(
+      "Erreur lors de la récupération des articles du menu :",
+      error
+    );
     return res.status(500).json({
       success: false,
       message: "Erreur serveur lors de la récupération des articles du menu.",
