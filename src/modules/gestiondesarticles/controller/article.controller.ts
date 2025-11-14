@@ -754,95 +754,106 @@ export const deleteArticleTag = async (req: Request, res: Response) => {
 // }
 
 export const updateArticle = async (req: Request, res: Response) => {
-    try {
-        console.log("Mise à jour article ===>", req.body);
+  try {
+    console.log(" Requête update reçue ===>", req.body);
+    console.log(" Fichiers reçus ===>", req.files);
 
-        // Convertir le booléen estPublie
-        convertStringToBoolean(req.body, "estPublie");
+    convertStringToBoolean(req.body, "estPublie");
 
-        // Vérifier si le menu existe
-        const menu = await myDataSource.getRepository(Menu).findOneBy({ id: req.body.menu });
-        if (!menu) {
-            return generateServerErrorCode(res, 404, null, "Le menu spécifié n'existe pas.");
-        }
-
-        // Trouver l’article à modifier
-        const articleRepo = myDataSource.getRepository(Article);
-        const mediaRepo = myDataSource.getRepository(Media);
-        const article = await articleRepo.findOne({
-            where: { id: parseInt(req.params.id) },
-            relations: { medias: true },
-        });
-
-        if (!article) {
-            return generateServerErrorCode(res, 404, null, "L'article spécifié n'existe pas.");
-        }
-
-        // Mettre à jour les champs de base
-        article.titre = req.body.titre;
-        article.contenu = req.body.contenu;
-        article.estPublie = req.body.estPublie;
-        article.menu = menu;
-
-        // Valider avant transaction
-        const errors = await validate(article);
-        if (errors.length > 0) {
-            const message = validateMessage(errors);
-            return generateServerErrorCode(res, 400, errors, message);
-        }
-
-        // Transaction pour tout sécuriser
-        const articleUpdated = await myDataSource.manager.transaction(async (transactionalEntityManager) => {
-
-            // 1️ Mise à jour de l’article
-            const updated = await transactionalEntityManager.save(article);
-
-            // 2️ Mettre à jour les tags
-            await transactionalEntityManager.delete(ArticleTag, { articleId: article.id });
-            for (let i = 0; i < req.body.tags.length; i++) {
-                const tag = new ArticleTag();
-                tag.articleId = article.id;
-                tag.tagId = req.body.tags[i];
-                await transactionalEntityManager.save(tag);
-            }
-
-            // 3️  Gérer les fichiers média
-            if (req["files"] && req["files"]["autreFichier[]"]) {
-                for (let i = 0; i < req["files"]["autreFichier[]"].length; i++) {
-                    const fichier = req["files"]["autreFichier[]"][i];
-                    const nouveauMedia = new Media();
-                    nouveauMedia.article = updated;
-                    // nouveauMedia.fichier = fichier.filename; 
-                    nouveauMedia.type = fichier.mimetype || 'file';
-                    nouveauMedia.description = fichier.originalname;
-                    await transactionalEntityManager.save(nouveauMedia);
-                }
-            }
-
-            // 4️ Optionnel : suppression des anciens médias si tu veux en retirer
-            if (req.body.mediasSupprimes && Array.isArray(req.body.mediasSupprimes)) {
-                for (const mediaId of req.body.mediasSupprimes) {
-                    await transactionalEntityManager.softDelete(Media, { id: mediaId });
-                }
-            }
-
-            return updated;
-        });
-
-        const message = `L'article ${articleUpdated.id} a bien été modifié.`;
-        return success(res, 200, articleUpdated, message);
-
-    } catch (error) {
-        console.error("Erreur updateArticle ===>", error);
-        if (error instanceof ValidationError) {
-            return generateServerErrorCode(res, 400, error, "Cet article existe déjà.");
-        }
-        if (error.code == "ER_DUP_ENTRY") {
-            return generateServerErrorCode(res, 400, error, "Cet article existe déjà.");
-        }
-        const message = "L'article n'a pas pu être modifié. Réessayez dans quelques instants.";
-        return generateServerErrorCode(res, 500, error, message);
+    const menu = await myDataSource.getRepository(Menu).findOneBy({ id: req.body.menu });
+    if (!menu) {
+      return generateServerErrorCode(res, 404, null, "Le menu spécifié n'existe pas.");
     }
+
+    const articleRepo = myDataSource.getRepository(Article);
+    const article = await articleRepo.findOne({
+      where: { id: parseInt(req.params.id) },
+      relations: { medias: true },
+    });
+
+    if (!article) {
+      return generateServerErrorCode(res, 404, null, "L'article spécifié n'existe pas.");
+    }
+
+    //  Mettre à jour les champs textuels
+    article.titre = req.body.titre;
+    article.sousTitre = req.body.sousTitre;
+    article.contenu = req.body.contenu;
+    article.estPublie = req.body.estPublie;
+    article.metaTitle = req.body.metaTitle;
+    article.metaKeyword = req.body.metaKeyword;
+    article.metaDescription = req.body.metaDescription;
+    article.source = req.body.source;
+    article.numero = req.body.numero;
+    article.datePublication = req.body.datePublication;
+    article.menu = menu;
+
+    //  Gestion des fichiers principaux
+    const files = req.files as Record<string, Express.Multer.File[]>;
+
+    if (files?.urlImage?.length > 0) {
+      article.urlImage = files.urlImage[0].filename;
+    }
+
+    if (files?.icone?.length > 0) {
+      article.icone = files.icone[0].filename;
+    }
+
+    //  Validation avant transaction
+    const errors = await validate(article);
+    if (errors.length > 0) {
+      const message = validateMessage(errors);
+      return generateServerErrorCode(res, 400, errors, message);
+    }
+
+    const updatedArticle = await myDataSource.manager.transaction(async (manager) => {
+      const saved = await manager.save(article);
+
+      //  Mettre à jour les tags
+      await manager.delete(ArticleTag, { articleId: article.id });
+
+      if (Array.isArray(req.body.tags) && req.body.tags.length > 0) {
+        for (const tagId of req.body.tags) {
+          const tag = new ArticleTag();
+          tag.articleId = article.id;
+          tag.tagId = tagId;
+          await manager.save(tag);
+        }
+      }
+
+      //  Gestion des fichiers médias supplémentaires
+      const fichiers = files?.["autreFichier[]"];
+      if (Array.isArray(fichiers) && fichiers.length > 0) {
+        for (const fichier of fichiers) {
+          const nouveauMedia = new Media();
+          nouveauMedia.article = saved;
+          nouveauMedia.type = fichier.filename;
+          nouveauMedia.description = fichier.originalname;
+        //   nouveauMedia.fichier = fichier.filename;
+          await manager.save(nouveauMedia);
+        }
+      }
+
+      //  Suppression de médias si nécessaire
+      if (Array.isArray(req.body.mediasSupprimes)) {
+        for (const mediaId of req.body.mediasSupprimes) {
+          await manager.softDelete(Media, { id: mediaId });
+        }
+      }
+
+      return saved;
+    });
+
+    return success(res, 200, updatedArticle, `L'article ${updatedArticle.id} a bien été modifié.`);
+  } catch (error) {
+    console.error(" Erreur updateArticle ===>", error);
+
+    if (error instanceof ValidationError || error.code === "ER_DUP_ENTRY") {
+      return generateServerErrorCode(res, 400, error, "Cet article existe déjà.");
+    }
+
+    return generateServerErrorCode(res, 500, error, "L'article n'a pas pu être modifié. Réessayez plus tard.");
+  }
 };
 
 

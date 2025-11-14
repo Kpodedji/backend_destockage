@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { createMenu, deleteMenu, getAllMenu, getAllSousMenus, getArticlesByMenuId, getMenu, updateMenu } from '../controller/menu.controller';
+import { createMenu, deleteMenu, getAllMenu, getAllSousMenus, getArticlesByMenuId, getMenu, getSousMenu, updateMenu } from '../controller/menu.controller';
 import { checkPermission } from '../../../middlewares/auth.middleware';
 import path from "path";
 import multer from "multer";
@@ -25,6 +25,7 @@ export  const MenuRoutes =  (router: express.Router) => {
 );
   router.get('/api/menus', getAllMenu);
   router.get('/api/sousmenus', getAllSousMenus)
+  router.get('/api/sousmenus/:id', getSousMenu)
   router.delete('/api/menus/:id',deleteMenu);
   router.get('/api/menu/:id', getMenu)
   router.put(

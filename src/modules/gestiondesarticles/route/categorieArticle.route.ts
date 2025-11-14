@@ -1,5 +1,5 @@
 import * as express from 'express';
-import { createCategorieArticle, deleteCategorieArticle, getAllCategorieArticle, getAllCategorieArticleChild, getCategorieArticle, updateCategorieArticle } from '../controller/categorieArticle.controller';
+import { createCategorieArticle, deleteCategorieArticle, getAllCategorieArticle, getAllCategorieArticleChild, getAllServices, getCategorieArticle, updateCategorieArticle } from '../controller/categorieArticle.controller';
 import { checkPermission } from '../../../middlewares/auth.middleware';
 import { listen } from '../../../configs/uploads';
 import { multerErrorHandler } from '../../../configs/response';
@@ -9,6 +9,7 @@ export  const categorieArticlesRoutes =  (router: express.Router) => {
   router.post('/api/categorieArticles',listen.fields([{ name: 'urlImage', maxCount: 1 }]), createCategorieArticle,multerErrorHandler);
   // router.get('/api/categorieArticles',checkPermission('ListCategorieArticle'), getAllCategorieArticle);
   router.get('/api/categorieArticles',getAllCategorieArticle);
+  router.get('/api/services',getAllServices);
   // router.get('/api/categorieArticles/:id',checkPermission('ViewCategorieArticle'),getCategorieArticle );
   router.get('/api/categorieArticles/:id',getCategorieArticle );
   //router.get('/api/categorieArticleChilds',checkPermission('ListCategorieArticleChild'),getAllCategorieArticleChild );
