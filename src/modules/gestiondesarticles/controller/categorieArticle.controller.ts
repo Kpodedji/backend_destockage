@@ -98,14 +98,13 @@ export const getAllCategorieArticle = async (req: Request, res: Response) => {
       .where("categorie_article.deletedAt IS NULL");
     if (req.query.isService) {
   const isService = req.query.isService.toString().trim().replace(/[^a-zA-Z]/g, '');
-  console.log('🧩 isService filtré:', isService);
+  console.log('isService filtré:', isService);
   reque.andWhere("LOWER(categorie_article.isService) = LOWER(:isService)", { isService });
 }
 
         // Recherche par mot-clé
         if (searchTerm) {
             reque.andWhere(
-            
                 
                 "(categorie_article.nom LIKE :keyword OR categorie_article.description LIKE :keyword OR sousCategorieArticles.nom LIKE :keyword OR sousCategorieArticles.description LIKE :keyword",
                 { keyword: `%${searchTerm}%` }
