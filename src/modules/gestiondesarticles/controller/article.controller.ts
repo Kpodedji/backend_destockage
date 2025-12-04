@@ -343,6 +343,7 @@ export const getAllArticle = async (req: Request, res: Response) => {
         .leftJoinAndSelect('article.medias', 'medias')
         .leftJoinAndSelect('article.articles', 'articles')
         .leftJoinAndSelect('article.categorieArticle', 'categorieArticle')
+        .leftJoinAndSelect('article.menu', 'menu')
         .leftJoinAndSelect('article.articletags', 'articletags')
         .leftJoinAndSelect('articletags.tag', 'tag')
         .where("article.deletedAt IS NULL");
@@ -364,6 +365,8 @@ export const getAllArticle = async (req: Request, res: Response) => {
             return generateServerErrorCode(res, 500, error, message)
         })
 };
+
+
 
 export const getArticle = async (req: Request, res: Response) => {
     await myDataSource.getRepository(Article).findOne({
