@@ -13,6 +13,7 @@ import { PostMembreMandature } from "../entity/postemembremandature";
 import { Like } from "typeorm";
 import { Brackets } from "typeorm";
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
+import { Organes } from "../entity/Organes";
 
 export const assignPosteToMandature = async (req: Request, res: Response) => {
   let { mandatureId, assignations } = req.body;
@@ -190,6 +191,90 @@ export const getAllPostMembreMandature = async (
   }
 };
 
+export const getAllPostMembreMandatures = async (req: Request, res: Response) => {
+  try {
+    const pmmRepo = myDataSource.getRepository(PostMembreMandature);
+
+    const data = await pmmRepo
+      .createQueryBuilder("pmm")
+      .leftJoinAndSelect("pmm.poste", "poste")
+      .leftJoinAndSelect("poste.organe", "organe")               //  Ajout organe
+      .leftJoinAndSelect("poste.arrondissement", "arrondissement") //  Ajout arrondissement
+      .leftJoinAndSelect("pmm.membre", "membre")
+      .leftJoinAndSelect("pmm.mandature", "mandature")
+      .where("pmm.deletedAt IS NULL")
+      .andWhere("poste.deletedAt IS NULL")
+      .andWhere("membre.deletedAt IS NULL")
+      .andWhere("mandature.deletedAt IS NULL")
+      .orderBy("organe.id", "ASC")
+      .addOrderBy("poste.numeroOrdre", "ASC")
+      .getMany();
+
+    // ️RESTRUCTURATION : organes → postes → membre
+    const organesMap: any = {};
+
+    data.forEach((item) => {
+      if (!item.poste || !item.poste.organe) return;
+
+      const org = item.poste.organe;
+
+      if (!organesMap[org.id]) {
+        organesMap[org.id] = {
+          id: org.id,
+          nom: org.nom,
+          postes: [],
+        };
+      }
+
+      organesMap[org.id].postes.push({
+        id: item.poste.id,
+        numeroOrdre: item.poste.numeroOrdre,
+        nomPoste: item.poste.nomPoste,
+        arrondissement: item.poste.arrondissement
+          ? {
+              id: item.poste.arrondissement.id,
+              nom: item.poste.arrondissement.libelle,
+            }
+          : null,
+        membre: item.membre
+          ? {
+              id: item.membre.id,
+              nom: item.membre.nom,
+              prenom: item.membre.prenom,
+              urlImage: item.membre.urlImage
+                ? `membres/${item.membre.urlImage}`
+                : null,
+            }
+          : null,
+        mandature: item.mandature
+          ? {
+              id: item.mandature.id,
+              libelle: item.mandature.libelle,
+            }
+          : null,
+      });
+    });
+
+    const organes = Object.values(organesMap);
+
+    return success(
+      res,
+      200,
+      organes,
+      "Liste des organes avec postes, membres et arrondissements récupérée avec succès."
+    );
+  } catch (error) {
+    console.error("Erreur lors de la récupération :", error);
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "Erreur serveur lors de la récupération des organes."
+    );
+  }
+};
+
+
 export const getPostMembreMandature = async (req: Request, res: Response) => {
   try {
     const mandatureId = Number(req.params.mandatureId);
@@ -307,6 +392,258 @@ export const getPMM = async (req: Request, res: Response) => {
       return generateServerErrorCode(res, 500, error, message);
     });
 };
+
+// controllers/organesController.ts
+
+export const getOrganeWithAssignations = async (req: Request, res: Response) => {
+  try {
+    const organeId = Number(req.params.organeId);
+    const mandatureId = req.query.mandatureId ? Number(req.query.mandatureId) : null;
+
+    console.log("\n========================= ⚡ API CALL: getOrganeWithAssignations ⚡ =========================");
+    console.log("📥 Paramètres reçus :", { organeId, mandatureId });
+
+    if (!organeId) {
+      console.log("❌ organeId manquant !");
+      return generateServerErrorCode(res, 400, "ID manquant", "L'ID de l'organe est requis.");
+    }
+
+    console.log("🔎 Chargement organe + postes...");
+
+    const organe = await myDataSource.getRepository(Organes).findOne({
+      where: { id: organeId },
+      relations: {
+        postes: {
+          arrondissement: true
+        }
+      }
+    });
+
+    console.log("📌 Organe récupéré :", organe ? organe.nom : "NULL");
+
+    if (!organe) {
+      console.log("❌ Aucun organe trouvé.");
+      return generateServerErrorCode(res, 404, "Non trouvé", "Aucun organe trouvé.");
+    }
+
+    console.log(`🗂 Nombre de postes trouvés : ${organe.postes.length}`);
+
+    const postesWithMembers = await Promise.all(
+      organe.postes.map(async (poste: Postes) => {
+        console.log("\n------------------ Poste ------------------");
+        console.log("🪪 Poste :", { id: poste.id, nomPoste: poste.nomPoste, numeroOrdre: poste.numeroOrdre });
+
+        let membre = null;
+
+        if (mandatureId) {
+          console.log(`🔎 Recherche PMM pour poste ${poste.id} et mandature ${mandatureId} ...`);
+
+          const pmm = await myDataSource.getRepository(PostMembreMandature).findOne({
+            where: {
+              poste: { id: poste.id },
+              mandature: { id: mandatureId }
+            },
+            relations: ["membre", "mandature", "poste"]
+          });
+
+          console.log("➡ Résultat PMM :", pmm);
+
+          if (pmm) {
+            console.log("✅ Membre trouvé :", pmm.membre?.nom?? pmm.membre?.id);
+            membre = pmm.membre;
+          } else {
+            console.log("⚠ Aucun membre assigné à ce poste pour cette mandature.");
+          }
+        } else {
+          console.log("⚠ mandatureId absent → Pas de recherche de membres");
+        }
+
+        return {
+          id: poste.id,
+          nomPoste: poste.nomPoste,
+          numeroOrdre: poste.numeroOrdre,
+          membre
+        };
+      })
+    );
+
+    console.log("\n📤 Résultat final envoyé au frontend:");
+    console.dir(
+      {
+        id: organe.id,
+        nom: organe.nom,
+        postes: postesWithMembers
+      },
+      { depth: 5 }
+    );
+    console.log("=================================================================================\n");
+
+    return success(
+      res,
+      200,
+      {
+        id: organe.id,
+        nom: organe.nom,
+        postes: postesWithMembers
+      },
+      "Organe récupéré avec succès."
+    );
+
+  } catch (error) {
+    console.error("💥 Erreur getOrganeWithAssignations:", error);
+    return generateServerErrorCode(res, 500, error, "Erreur serveur lors de la récupération.");
+  }
+};
+
+export const updateAssignationsForOrgane = async (req: Request, res: Response) => {
+  const organeId = Number(req.params.organeId);
+  let { mandatureId, assignations } = req.body;
+
+  if (!organeId) {
+    return generateServerErrorCode(res, 400, "ID organe manquant", "Paramètre organeId requis");
+  }
+  if (!mandatureId || !assignations) {
+    return generateServerErrorCode(res, 400, "Paramètres manquants", "mandatureId et assignations sont requis");
+  }
+
+  if (typeof assignations === "string") {
+    try { assignations = JSON.parse(assignations); }
+    catch { return generateServerErrorCode(res, 400, "assignations invalide", "JSON malformed"); }
+  }
+
+  if (!Array.isArray(assignations)) {
+    return generateServerErrorCode(res, 400, "assignations invalide", "Doit être un tableau");
+  }
+
+  try {
+    await myDataSource.manager.transaction(async (manager) => {
+
+      const orgRepo = manager.getRepository(Organes);
+      const mandRepo = manager.getRepository(Mandature);
+      const posteRepo = manager.getRepository(Postes);
+      const membreRepo = manager.getRepository(Membre);
+      const pmmRepo = manager.getRepository(PostMembreMandature);
+
+      const organe = await orgRepo.findOne({ where: { id: organeId } });
+      if (!organe) throw new Error("Organe introuvable");
+
+      const mandature = await mandRepo.findOne({ where: { id: mandatureId } });
+      if (!mandature) throw new Error("Mandature introuvable");
+
+      for (const assign of assignations) {
+
+        const posteId = Number(assign.posteId);
+        if (!posteId) throw new Error("posteId manquant dans assignations");
+
+        const poste = await posteRepo.findOne({
+          where: { id: posteId },
+          relations: ["organe"],
+        });
+
+        if (!poste) throw new Error(`Poste ${posteId} introuvable`);
+        if (poste.organe.id !== organeId) {
+          throw new Error(`Le poste ${posteId} n'appartient pas à l'organe ${organeId}`);
+        }
+
+        // Suppression assignation
+        if (!assign.membre) {
+          const existing = await pmmRepo.findOne({
+            where: { poste: { id: posteId }, mandature: { id: mandatureId } },
+          });
+          if (existing) await pmmRepo.remove(existing);
+          continue;
+        }
+
+        // Membre existant ou création
+        let membreId: number;
+
+        if (assign.membre.id) {
+          membreId = Number(assign.membre.id);
+          const memberCheck = await membreRepo.findOne({ where: { id: membreId } });
+          if (!memberCheck) throw new Error(`Membre ${membreId} introuvable`);
+        } else {
+          const newMember = membreRepo.create({
+            nom: assign.membre.nom,
+            prenom: assign.membre.prenom,
+            urlImage: null
+          });
+          const saved = await membreRepo.save(newMember);
+          membreId = saved.id;
+        }
+
+        // Récupération de l'assignation existante AVANT test conflit
+        const existingPMM = await pmmRepo.findOne({
+          where: { poste: { id: posteId }, mandature: { id: mandatureId } },
+        });
+
+        // Vérification conflit
+        const conflict = await pmmRepo
+          .createQueryBuilder("pmm")
+          .leftJoin("pmm.poste", "p")
+          .where("pmm.membreId = :membreId", { membreId })
+          .andWhere("pmm.mandatureId = :mandatureId", { mandatureId })
+          .andWhere("p.organeId = :organeId", { organeId })
+          // 👉 exclure l’assignation actuelle dans un update
+          .andWhere(existingPMM ? "pmm.id != :currentId" : "1=1", {
+            currentId: existingPMM?.id ?? 0
+          })
+          .getOne();
+
+        if (conflict) {
+          throw new Error("Conflit : ce membre a déjà un poste dans cet organe pour cette mandature");
+        }
+
+        // Mise à jour ou création assignation
+        if (existingPMM) {
+          existingPMM.membre = { id: membreId } as Membre;
+          await pmmRepo.save(existingPMM);
+        } else {
+          const newAssoc = pmmRepo.create({
+            poste: { id: posteId },
+            mandature: { id: mandatureId },
+            membre: { id: membreId }
+          });
+          await pmmRepo.save(newAssoc);
+        }
+      }
+    });
+
+    // Renvoi état mis à jour
+    const orgRepo = myDataSource.getRepository(Organes);
+    const org = await orgRepo.findOne({
+      where: { id: organeId },
+      relations: { postes: { arrondissement: true } }
+    });
+
+    const postesWithMembers = await Promise.all(
+      org.postes.map(async poste => {
+        const pmm = await myDataSource.getRepository(PostMembreMandature).findOne({
+          where: { poste: { id: poste.id }, mandature: { id: mandatureId } },
+          relations: { membre: true }
+        });
+        return {
+          id: poste.id,
+          nomPoste: poste.nomPoste,
+          numeroOrdre: poste.numeroOrdre,
+          arrondissement: poste.arrondissement
+            ? { id: poste.arrondissement.id, libelle: poste.arrondissement.libelle }
+            : null,
+          membre: pmm ? pmm.membre : null
+        };
+      })
+    );
+
+    return success(res, 200,
+      { id: org.id, nom: org.nom, postes: postesWithMembers },
+      "Assignations mises à jour avec succès"
+    );
+
+  } catch (err: any) {
+    console.error("Erreur updateAssignationsForOrgane:", err);
+    return generateServerErrorCode(res, 500, err, err.message);
+  }
+};
+
 
 export const updatePMM = async (req: Request, res: Response) => {
   try {
