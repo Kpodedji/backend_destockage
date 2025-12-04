@@ -38,25 +38,57 @@ export const createNewsletters = async (req: Request, res: Response) => {
     });
 }
 
-export const getAllNewsletters = async (req: Request, res: Response) => {
-     await myDataSource.getRepository(Newsletters).find({
-        order: {
-                id: "DESC", 
-            },
-         relations:{
+// export const getAllNewsletters = async (req: Request, res: Response) => {
+//      await myDataSource.getRepository(Newsletters).find({
+//         order: {
+//                 id: "DESC", 
+//             },
+//          relations:{
              
-         }
-     })
-    .then((retour) => {
-         const message = 'La liste des newsletters a bien été récupérée.';
-        return success(res,200,{data:retour}, message);
-     }).catch(error => {
-         const message = `La liste des newsletters n'a pas pu être récupérée. Réessayez dans quelques instants.`
-//         //res.status(500).json({ message, data: error })
-       return generateServerErrorCode(res,500,error,message)
-     })
- };
+//          }
+//      })
+//     .then((retour) => {
+//          const message = 'La liste des newsletters a bien été récupérée.';
+//         return success(res,200,{data:retour}, message);
+//      }).catch(error => {
+//          const message = `La liste des newsletters n'a pas pu être récupérée. Réessayez dans quelques instants.`
+// //         //res.status(500).json({ message, data: error })
+//        return generateServerErrorCode(res,500,error,message)
+//      })
+//  };
 
+export const getAllNewsletters = async (req: Request, res: Response) => {
+    const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Newsletters);
+
+    const alias = "newsletter";
+    const fixedQueries = searchQueries.map(q =>
+        q.replace(/newsletters\./g, `${alias}.`)
+    );
+
+    let query = await myDataSource.getRepository(Newsletters)
+        .createQueryBuilder(alias)
+        .where(`${alias}.deletedAt IS NULL`)
+        .orderBy(`${alias}.id`, "DESC");
+
+    if (fixedQueries.length > 0) {
+        query.andWhere(new Brackets(qb => {
+            qb.where(fixedQueries.join(' OR '), { keyword: `%${searchTerm}%` });
+        }));
+    }
+
+    query.skip(startIndex)
+        .take(limit)
+        .getManyAndCount()
+        .then(([data, totalElements]) => {
+            const totalPages = Math.ceil(totalElements / limit);
+            return success(res, 200, { data, totalPages, totalElements, limit }, 
+                'La liste des newsletters a bien été récupérée.');
+        })
+        .catch(error => {
+            return generateServerErrorCode(res, 500, error,
+                `La liste des newsletters n'a pas pu être récupérée. Réessayez dans quelques instants.`);
+        });
+};
 
 export const getNewsletters = async (req: Request, res: Response) => {
     await myDataSource.getRepository(Newsletters).findOne({

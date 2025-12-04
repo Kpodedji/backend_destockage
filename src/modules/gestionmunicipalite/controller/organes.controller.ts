@@ -179,7 +179,12 @@ export const updateOrganeWithPostes = async (req: Request, res: Response) => {
       }
     );
 
-    return success(res, 200, null, "Organe et postes mis à jour avec succès.");
+    const updatedOrgane = await organeRepository.findOne({
+      where: { id: Number(id) },
+      relations: ["postes"],
+    });
+
+    return success(res, 200, updatedOrgane, "Organe et postes mis à jour avec succès.");
   } catch (error) {
     console.error("Erreur lors de la mise à jour :", error);
     return generateServerErrorCode(

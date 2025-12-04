@@ -1,6 +1,6 @@
 import * as express from "express";
 import { checkPermission } from "../../../middlewares/auth.middleware";
-import { assignPosteToMandature, deletePMM, getAllPostMembreMandature, getPMM, updatePMM } from "../controller/postemembremandature.controller";
+import { assignPosteToMandature, deletePMM, getAllPostMembreMandature, getAllPostMembreMandatures, getOrganeWithAssignations, getPMM, updateAssignationsForOrgane, updatePMM } from "../controller/postemembremandature.controller";
 import { multerErrorHandler } from "../../../configs/response";
 import { listen, membreListen } from "../../../configs/uploads";
 import { getPostMembreMandature } from "../controller/postemembremandature.controller";
@@ -14,9 +14,13 @@ export const PostMandatureMembreRoute = (router: express.Router) => {
   );
   router.get('/api/mandatures/:mandatureId',getPostMembreMandature);
   router.get('/api/pmm', getAllPostMembreMandature);
+  router.get('/api/pmms',getAllPostMembreMandatures)
   router.get('/api/pmm/:id', getPMM);
   router.put('/api/pmm/:id', updatePMM, uploadMembreFiles,multerErrorHandler )
   router.delete('/api/pmm/:id', deletePMM)
+  router.get("/api/organes/:organeId/assignations",getOrganeWithAssignations );
+  router.put("/api/organes/:organeId/assignations", updateAssignationsForOrgane);
+
 };
 export const uploadSupportFiles = (req: any, res: any, next: any) => {
   const tempUploader = membreListen.any();

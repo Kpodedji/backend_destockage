@@ -76,6 +76,45 @@ export const getAllMandature = async (req: Request, res: Response) => {
 };
 
 
+export const getAllMandatures = async (req: Request, res: Response) => {
+  const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Mandature);
+
+  try {
+    // Création du QueryBuilder
+    let reque = myDataSource
+      .getRepository(Mandature)
+      .createQueryBuilder("mandature")
+      .where("mandature.deletedAt IS NULL");
+
+    // Gestion de la recherche
+    if (searchQueries.length > 0) {
+      reque.andWhere(
+        new Brackets((qb) => {
+          qb.where(searchQueries.join(" OR "), { keyword: `%${searchTerm}%` });
+        })
+      );
+    }
+
+    //Pagination
+    reque.skip(startIndex).take(limit);
+
+    //Exécution + comptage
+    const [data, totalElements] = await reque
+      .orderBy("mandature.id", "ASC")
+      .getManyAndCount();
+
+    //Calcul du total de pages
+    const totalPages = Math.ceil(totalElements / limit);
+
+    // Réponse standardisée
+    const message = "La liste des mandatures a bien été récupérée.";
+    return success(res, 200, { data, totalPages, totalElements, limit }, message);
+  } catch (error) {
+    const message = "La liste des mandatures n'a pas pu être récupérée. Réessayez dans quelques instants.";
+    return generateServerErrorCode(res, 500, error, message);
+  }
+};
+
 export const getMandature= async (req: Request, res: Response) => {
     await myDataSource.getRepository(Mandature).findOne({
         where: {
