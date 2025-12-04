@@ -3,9 +3,12 @@ import { createCategorieFaq, deleteCategorieFaq, getAllCategorieFaq, getCategori
 import { checkPermission } from '../../../middlewares/auth.middleware';
 
 export  const categorieFaqsRoutes =  (router: express.Router) => {
-  router.post('/api/categorieFaqs',checkPermission('AddCategorieFaq'), createCategorieFaq);
- // router.get('/api/categorieFaqs', checkPermission('ListCategorieFaq'),getAllCategorieFaq);
+  // router.post('/api/categorieFaqs',checkPermission('AddCategorieFaq'), createCategorieFaq);
+  // router.get('/api/categorieFaqs', checkPermission('ListCategorieFaq'),getAllCategorieFaq);
+  router.post('/api/categorieFaqs', createCategorieFaq);
+  router.get('/api/categorieFaqs',getAllCategorieFaq);
   router.get('/api/categorieFaqs/:id', checkPermission('ViewCategorieFaq'),getCategorieFaq);
   router.delete('/api/categorieFaqs/:id',checkPermission('DeleteCategorieFaq'),deleteCategorieFaq);
-  router.put('/api/categorieFaqs/:id',checkPermission('EditCategorieFaq'), updateCategorieFaq);
+  router.put('/api/categorieFaqs/:id',updateCategorieFaq);
+  // router.put('/api/categorieFaqs/:id',checkPermission('EditCategorieFaq'), updateCategorieFaq);
 };

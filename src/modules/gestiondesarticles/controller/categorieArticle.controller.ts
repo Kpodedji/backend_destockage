@@ -158,6 +158,7 @@ export const getAllCategorieArticle = async (req: Request, res: Response) => {
     let reque = await myDataSource.getRepository(CategorieArticle)
         .createQueryBuilder('categorie_article')
         .where("categorie_article.deletedAt IS NULL");
+        reque.andWhere("categorie_article.isService = :isService", { isService: "Non" });
 
     if (searchTerm) {
         reque.andWhere(new Brackets(qb => {
@@ -186,6 +187,43 @@ export const getAllCategorieArticle = async (req: Request, res: Response) => {
         return generateServerErrorCode(res, 500, error, message);
     });
 };
+
+export const getAllService = async (req: Request, res: Response) => {
+    const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, CategorieArticle);
+
+    let reque = await myDataSource.getRepository(CategorieArticle)
+        .createQueryBuilder('categorie_article')
+        .where("categorie_article.deletedAt IS NULL");
+        reque.andWhere("categorie_article.isService = :isService", { isService: "Oui" });
+
+    if (searchTerm) {
+        reque.andWhere(new Brackets(qb => {
+            qb.where(
+                'categorie_article.id LIKE :keyword OR ' +
+                'categorie_article.nom LIKE :keyword OR ' +
+                'categorie_article.description LIKE :keyword', 
+                { keyword: `%${searchTerm}%` }
+            );
+        }));
+    }
+
+    
+    if(parseInt(req.query.limit as string) > 0){
+        //console.log(limit,"limitlimitlimitlimitlimitlimit");
+        reque.skip(startIndex);
+        reque.take(limit);
+    }
+    reque.getManyAndCount()
+    .then(([data, totalElements]) => {
+        const message = 'La liste des catégories d\'articles a bien été récupérée.';
+        const totalPages = Math.ceil(totalElements / limit);
+        return success(res, 200, { data, totalPages, totalElements, limit }, message);
+    }).catch(error => {
+        const message = `La liste des catégories d'articles n'a pas pu être récupérée. Réessayez dans quelques instants.`;
+        return generateServerErrorCode(res, 500, error, message);
+    });
+};
+
 
 export const getAllCategorieArticleChild = async (
   req: Request,

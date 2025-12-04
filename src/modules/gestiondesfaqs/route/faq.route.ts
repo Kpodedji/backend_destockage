@@ -3,6 +3,7 @@ import { createFaq, createFaqTag, deleteFaq, deleteFaqTag, getAllFaq, getAllFaqB
 import { checkPermission } from '../../../middlewares/auth.middleware';
 
 export  const faqsRoutes =  (router: express.Router) => {
+  router.post('/api/faqs', createFaq);
   router.post('/api/faqs',checkPermission('AddFaq'), createFaq);
   router.get('/api/faqs',checkPermission('ListeFaq'), getAllFaq);
   //router.get('/api/faqs/:categorieId', checkPermission('ListFaqByCategorie'),getAllFaqByCategorie);
