@@ -195,8 +195,121 @@ export const updateOrganeWithPostes = async (req: Request, res: Response) => {
     );
   }
 };
+export const getOrganesWithPostes1 = async (req: Request, res: Response) => {
+  // Initialisation de la pagination et recherche (même fonction que dans getAllOrgane)
+  const { page, limit, searchTerm, startIndex } = paginationAndRechercheInit(req, Organes);
 
-export const getOrganesWithPostes = async (req: Request, res: Response) => {
+  try {
+    const repo = myDataSource.getRepository(Organes);
+
+    // Construction de la requête avec QueryBuilder
+    let query = repo
+      .createQueryBuilder("organe")
+      .leftJoinAndSelect("organe.postes", "poste")
+      .leftJoinAndSelect("poste.arrondissement", "arrondissement")
+      .where("organe.deletedAt IS NULL");
+
+    // Recherche sur le nom de l'organe OU sur le nom du poste
+    if (searchTerm && searchTerm.trim() !== "") {
+      query = query.andWhere(
+        `(organe.nom LIKE :search OR poste.nomPoste LIKE :search)`,
+        { search: `%${searchTerm}%` }
+      );
+    }
+
+    // Comptage total pour la pagination
+    const totalElements = await query.getCount();
+
+    // Récupération des données paginées + tri
+    const organes = await query
+      .orderBy("organe.id", "ASC")           // Tri principal sur l'organe
+      .addOrderBy("poste.numeroOrdre", "ASC") // Tri secondaire sur les postes
+      .skip(startIndex)
+      .take(limit)
+      .getMany();
+
+    const totalPages = Math.ceil(totalElements / limit);
+
+    return success(
+      res,
+      200,
+      {
+        data: organes,
+        totalPages,
+        totalElements,
+        limit,
+        page,
+      },
+      "Liste des organes et postes récupérée avec succès (avec recherche et pagination)."
+    );
+  } catch (error) {
+    console.error("Erreur lors de la récupération des organes avec postes :", error);
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "Erreur serveur lors de la récupération des organes et postes."
+    );
+  }
+};
+
+/*export const getOrganesWithPostes = async (req: Request, res: Response) => {
+  const { page, limit, searchTerm, startIndex } = paginationAndRechercheInit(req, Organes);
+
+  try {
+    const repo = myDataSource.getRepository(Organes);
+
+    let query = repo
+      .createQueryBuilder("organe")
+      .leftJoinAndSelect("organe.postes", "poste")
+      .leftJoinAndSelect("poste.arrondissement", "arrondissement")
+      .where("organe.deletedAt IS NULL");
+
+    // RECHERCHE CORRIGÉE : on garde TOUS les organes qui matchent le critère
+    if (searchTerm && searchTerm.trim() !== "") {
+      const search = `%${searchTerm.trim()}%`;
+
+      query = query.andWhere(
+        new Brackets(qb => {
+          qb.where("organe.nom LIKE :search") // organe.nom contient le terme
+            .orWhere("EXISTS (SELECT 1 FROM poste p WHERE p.organeId = organe.id AND p.nomPoste ILIKE :search)");
+        }),
+        { search }
+      );
+    }
+
+    // Comptage total (après filtre de recherche)
+    const totalElements = await query.getCount();
+
+    // Récupération paginée avec tri
+    const organes = await query
+      .orderBy("organe.id", "ASC")
+      .addOrderBy("poste.numeroOrdre", "ASC")
+      .skip(startIndex)
+      .take(limit)
+      .getMany();
+
+    const totalPages = Math.ceil(totalElements / limit);
+
+    return success(res, 200, {
+      data: organes,
+      totalPages,
+      totalElements,
+      limit,
+      page,
+      currentPage: page,
+    }, "Liste des organes et postes récupérée avec succès.");
+  } catch (error) {
+    console.error("Erreur getOrganesWithPostes :", error);
+    return generateServerErrorCode(res, 500, error, "Erreur serveur");
+  }
+};*/
+
+/*export const getOrganesWithPostes = async (req: Request, res: Response) => {
+
+  const { page, limit, searchTerm, startIndex } = paginationAndRechercheInit(req, Organes);
+
+
   try {
     const organeRepository = myDataSource.getRepository(Organes);
     const organes = await organeRepository.find({
@@ -228,7 +341,7 @@ export const getOrganesWithPostes = async (req: Request, res: Response) => {
       "Erreur serveur lors de la récupération des organes."
     );
   }
-};
+};*/
 
 export const getOrganeWithPostesById = async (req: Request, res: Response) => {
   const { id } = req.params;
@@ -338,7 +451,7 @@ export const deleteOrgane = async (req: Request, res: Response) => {
   }
 };
 
-export const getAllOrgane = async (req: Request, res: Response) => {
+export const getOrganesWithPostes = async (req: Request, res: Response) => {
   const { page, limit, searchTerm, startIndex, searchQueries } =
     paginationAndRechercheInit(req, Organes);
 
@@ -348,7 +461,7 @@ export const getAllOrgane = async (req: Request, res: Response) => {
     let reque = repo
       .createQueryBuilder("organe")
       .leftJoinAndSelect("organe.postes", "poste")
-      .leftJoinAndSelect("poste.arrondissement", "arr")
+      .leftJoinAndSelect("poste.arrondissement", "arrondissement")
       .where("organe.deletedAt IS NULL");
 
     if (searchTerm && searchTerm.trim() !== "") {
