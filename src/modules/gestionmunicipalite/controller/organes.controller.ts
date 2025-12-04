@@ -339,24 +339,27 @@ export const deleteOrgane = async (req: Request, res: Response) => {
 };
 
 export const getAllOrgane = async (req: Request, res: Response) => {
-  const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Organes);
+  const { page, limit, searchTerm, startIndex, searchQueries } =
+    paginationAndRechercheInit(req, Organes);
 
   try {
     const repo = myDataSource.getRepository(Organes);
-    let reque = repo.createQueryBuilder("organe").where("organe.deletedAt IS NULL");
 
-    if (searchQueries.length > 0) {
+    let reque = repo
+      .createQueryBuilder("organe")
+      .leftJoinAndSelect("organe.postes", "poste")
+      .leftJoinAndSelect("poste.arrondissement", "arr")
+      .where("organe.deletedAt IS NULL");
+
+    if (searchTerm && searchTerm.trim() !== "") {
       reque.andWhere(
-        new Brackets((qb) => {
-          qb.where(searchQueries.join(" OR "), { keyword: `%${searchTerm}%` });
-        })
+        `(organe.nom LIKE :mot OR poste.nomPoste LIKE :mot)`,
+        { mot: `%${searchTerm}%` }
       );
     }
 
-    // 🔹 On compte AVANT la pagination
     const totalElements = await reque.getCount();
 
-    // 🔹 Puis on applique la pagination
     const data = await reque
       .orderBy("organe.id", "ASC")
       .skip(startIndex)
@@ -364,12 +367,20 @@ export const getAllOrgane = async (req: Request, res: Response) => {
       .getMany();
 
     const totalPages = Math.ceil(totalElements / limit);
-    const message = "La liste des organes a bien été récupérée.";
 
-    return success(res, 200, { data, totalPages, totalElements, limit }, message);
-
+    return success(
+      res,
+      200,
+      { data, totalPages, totalElements, limit },
+      "La liste des organes a bien été récupérée."
+    );
   } catch (error) {
-    const message = "Erreur lors de la récupération des organes.";
-    return generateServerErrorCode(res, 500, error, message);
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "Erreur lors de la récupération des organes."
+    );
   }
 };
+
