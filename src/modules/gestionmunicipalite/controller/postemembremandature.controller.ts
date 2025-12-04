@@ -15,7 +15,7 @@ import { Brackets } from "typeorm";
 import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
 import { Organes } from "../entity/Organes";
 
-export const assignPosteToMandature = async (req: Request, res: Response) => {
+/*export const assignPosteToMandature = async (req: Request, res: Response) => {
   let { mandatureId, assignations } = req.body;
   if (!mandatureId || !assignations) {
     return generateServerErrorCode(
@@ -115,9 +115,118 @@ export const assignPosteToMandature = async (req: Request, res: Response) => {
         "Erreur lors de l'attribution des postes à la mandature"
       );
     });
-};
+};*/
 
-export const getAllPostMembreMandature = async (
+
+export const assignPosteToMandature = async (req: Request, res: Response) => {
+  // 1. Récupérer mandatureId et assignations depuis req.body (même en multipart)
+  const mandatureId = req.body.mandatureId;
+  let assignations = req.body.assignations;
+
+  console.log("mandatureId:", mandatureId);
+  console.log("assignations brut:", assignations);
+  console.log("req.body complet:", req.body);
+  console.log("req.files:", req.files);
+
+  if (!mandatureId) {
+    return generateServerErrorCode(res, 400, "mandatureId manquant", "mandatureId est requis");
+  }
+
+  if (!assignations) {
+    return generateServerErrorCode(res, 400, "assignations manquantes", "assignations sont requises");
+  }
+
+  // 2. Parse assignations si c'est une string
+  if (typeof assignations === "string") {
+    try {
+      assignations = JSON.parse(assignations);
+    } catch (error) {
+      return res.status(400).json({ error: "Format assignations invalide" });
+    }
+  }
+
+  if (!Array.isArray(assignations) || assignations.length === 0) {
+    return generateServerErrorCode(res, 400, "Aucune assignation", "Aucune assignation valide");
+  }
+
+  try {
+    await myDataSource.manager.transaction(async (transactionalEntityManager) => {
+      // Récupérer la mandature
+      const mandature = await transactionalEntityManager.findOne(Mandature, {
+        where: { id: mandatureId },
+      });
+
+      if (!mandature) {
+        throw new Error(`Mandature avec l'id ${mandatureId} introuvable`);
+      }
+
+      const newAssociations: PostMembreMandature[] = [];
+
+      for (const assign of assignations) {
+        let membreId: number;
+
+        // Cas 1 : Membre existant
+        if (assign.membreId && assign.membreId > 0) {
+          membreId = assign.membreId;
+
+          const membreExists = await transactionalEntityManager.findOne(Membre, {
+            where: { id: membreId },
+          });
+
+          if (!membreExists) {
+            throw new Error(`Membre avec l'id ${membreId} n'existe pas`);
+          }
+        } 
+        // Cas 2 : Nouveau membre
+        else if (assign.nom && assign.prenom) {
+          const newMembre = new Membre();
+          newMembre.nom = assign.nom;
+          newMembre.prenom = assign.prenom;
+
+          // Gestion de l'image
+          let imageFileName = null;
+          const fileKey = `image_${assign.posteId}`;
+
+          if (req.files && req.files[fileKey]) {
+            const uploadedFile = Array.isArray(req.files[fileKey])
+              ? req.files[fileKey][0]
+              : req.files[fileKey];
+
+            imageFileName = uploadedFile.filename || uploadedFile.originalname;
+            console.log(`Image uploadée pour poste ${assign.posteId}:`, imageFileName);
+          }
+
+          newMembre.urlImage = imageFileName;
+          const savedMembre = await transactionalEntityManager.save(newMembre);
+          membreId = savedMembre.id;
+        } else {
+          throw new Error("Données membre invalides");
+        }
+
+        // Créer l'association
+        const association = new PostMembreMandature();
+        association.mandature = mandature;
+        association.poste = { id: assign.posteId } as Postes;
+        association.membre = { id: membreId } as Membre;
+
+        newAssociations.push(association);
+      }
+
+      await transactionalEntityManager.save(newAssociations);
+    });
+
+    return success(res, 201, null, "Assignations enregistrées avec succès");
+  } catch (error: any) {
+    console.error("Erreur transaction:", error.message);
+    return generateServerErrorCode(
+      res,
+      500,
+      error.message,
+      "Échec de l'assignation des postes"
+    );
+  }
+};
+/*export const getAllPostMembreMandature = async (
   req: Request,
   res: Response
 ) => {
@@ -188,6 +297,97 @@ export const getAllPostMembreMandature = async (
   } catch (error) {
     const message = "Erreur lors de la récupération des assignations.";
     return generateServerErrorCode(res, 500, error, message);
+  }
+};*/
+
+export const getAllPostMembreMandature = async (req: Request, res: Response) => {
+  try {
+    const { page = 1, limit = 10, searchTerm = "" } = req.query;
+
+    const pageNum = parseInt(page as string, 10);
+    const limitNum = parseInt(limit as string, 10);
+    const skip = (pageNum - 1) * limitNum;
+
+    // Construction de la requête de base
+    let query = myDataSource
+      .getRepository(PostMembreMandature)
+      .createQueryBuilder("pmm")
+      .leftJoinAndSelect("pmm.poste", "poste")
+      .leftJoinAndSelect("pmm.membre", "membre")
+      .leftJoinAndSelect("pmm.mandature", "mandature")
+      .where("pmm.deletedAt IS NULL")
+      .andWhere("poste.deletedAt IS NULL")
+      .andWhere("membre.deletedAt IS NULL")
+      .andWhere("mandature.deletedAt IS NULL");
+
+    // Recherche intelligente (si searchTerm existe)
+    if (searchTerm && searchTerm !== "") {
+      const search = `%${searchTerm}%`;
+
+      query = query.andWhere(
+        new Brackets((qb) => {
+          qb.where("membre.nom LIKE :search", { search })
+            .orWhere("membre.prenom LIKE :search", { search })
+            .orWhere("poste.nomPoste LIKE :search", { search })
+            .orWhere("mandature.libelle LIKE :search", { search })
+            .orWhere("CAST(pmm.id AS CHAR) LIKE :search", { search })
+            .orWhere("CAST(membre.id AS CHAR) LIKE :search", { search })
+            .orWhere("CAST(poste.id AS CHAR) LIKE :search", { search })
+            .orWhere("CAST(mandature.id AS CHAR) LIKE :search", { search });
+        })
+      );
+    }
+
+    // Tri + pagination
+    query = query.orderBy("pmm.id", "DESC").skip(skip).take(limitNum);
+
+    // Exécution
+    const [data, totalElements] = await query.getManyAndCount();
+
+    // Formatage propre
+    const formatted = data.map((item) => ({
+      id: item.id,
+      poste: item.poste
+        ? { id: item.poste.id, nomPoste: item.poste.nomPoste }
+        : null,
+      membre: item.membre
+        ? {
+            id: item.membre.id,
+            nom: item.membre.nom,
+            prenom: item.membre.prenom,
+            urlImage: item.membre.urlImage
+              ? `${process.env.APP_URL || 'http://localhost:8080'}/membres/${item.membre.urlImage}`
+              : null,
+          }
+        : null,
+      mandature: item.mandature
+        ? { id: item.mandature.id, libelle: item.mandature.libelle }
+        : null,
+      createdAt: item.createdAt,
+    }));
+
+    const totalPages = Math.ceil(totalElements / limitNum);
+
+    return success(
+      res,
+      200,
+      {
+        data: formatted,
+        totalElements,
+        totalPages,
+        currentPage: pageNum,
+        limit: limitNum,
+      },
+      "Liste des assignations récupérée avec succès"
+    );
+  } catch (error: any) {
+    console.error("Erreur getAllPostMembreMandature :", error);
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "Erreur lors de la récupération des assignations"
+    );
   }
 };
 
