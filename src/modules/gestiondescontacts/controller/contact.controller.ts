@@ -6,6 +6,7 @@ import { Brackets, getRepository } from "typeorm";
 import { Contact } from "../entity/Contact";
 import nodemailer from 'nodemailer';
 import * as dotenv from 'dotenv';
+import { paginationAndRechercheInit } from "../../../configs/paginationAndRechercheInit";
 
 dotenv.config();
 
@@ -108,7 +109,7 @@ export const AddContact = async (req: Request, res: Response) => {
   }
 };
 
-export const getAllContact = async (req: Request, res: Response) => { 
+/*export const getAllContact = async (req: Request, res: Response) => { 
 
     const reque = await myDataSource.getRepository(Contact)
         .createQueryBuilder('contact')
@@ -129,4 +130,28 @@ export const getAllContact = async (req: Request, res: Response) => {
             const message = `La liste des contact n'a pas pu être récupérée. Réessayez dans quelques instants.`;
             return generateServerErrorCode(res, 500, error, message);
         });
+};*/
+
+
+export const getAllContact = async (req: Request, res: Response) => {
+    const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Contact);
+    let reque = await myDataSource.getRepository(Contact)
+    .createQueryBuilder('contact')
+    .where("contact.deletedAt IS NULL");
+    if (searchQueries.length > 0) {
+        reque.andWhere(new Brackets(qb => {
+            qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` })
+        }));
+    }
+    reque.skip(startIndex)
+    .take(limit)
+    .getManyAndCount()
+    .then(([data, totalElements]) => {
+        const message = 'La liste des contacts a bien été récupéré.';
+        const totalPages = Math.ceil(totalElements / limit);
+        return success(res,200,{data, totalPages, totalElements, limit}, message);
+    }).catch(error => {
+        const message = `La liste des contacts n'a pas pu être récupéré. Réessayez dans quelques instants.`
+        return generateServerErrorCode(res,500,error,message)
+    })
 };
