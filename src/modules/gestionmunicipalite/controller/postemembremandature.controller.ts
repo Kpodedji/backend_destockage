@@ -176,6 +176,33 @@ export const assignPosteToMandature = async (req: Request, res: Response) => {
   if (!Array.isArray(assignations) || assignations.length === 0) {
     return generateServerErrorCode(res, 400, "Aucune assignation", "Aucune assignation valide");
   }
+// Vérifier si cet organe est déjà assigné dans cette mandature
+const organeId = assignations[0].organeId; // tu dois envoyer organeId dans chaque assignation
+if (!organeId) {
+  return generateServerErrorCode(
+    res,
+    400,
+    "Requête invalide",
+    "organeId manquant dans les assignations"
+  );
+}
+
+const existingAssign = await myDataSource.getRepository(PostMembreMandature).findOne({
+  where: {
+    mandature: { id: mandatureId },
+    poste: { organe: { id: organeId } }
+  },
+  relations: ["poste", "poste.organe"]
+});
+
+if (existingAssign) {
+  return generateServerErrorCode(
+    res,
+    400,
+    "Cet organe a déjà été attribué dans cette mandature",
+    `L’organe sélectionné est déjà associé à cette mandature `
+  );
+}
 
   try {
     await myDataSource.manager.transaction(async (transactionalEntityManager) => {
