@@ -391,7 +391,7 @@ export const getAllPostMembreMandature = async (req: Request, res: Response) => 
   }
 };
 
-export const getAllPostMembreMandatures = async (req: Request, res: Response) => {
+/*export const getAllPostMembreMandatures = async (req: Request, res: Response) => {
   try {
     const pmmRepo = myDataSource.getRepository(PostMembreMandature);
 
@@ -472,9 +472,197 @@ export const getAllPostMembreMandatures = async (req: Request, res: Response) =>
       "Erreur serveur lors de la récupération des organes."
     );
   }
+};*/
+
+
+export const getAllPostMembreMandaturesbon = async (req: Request, res: Response) => {
+  try {
+    const pmmRepo = myDataSource.getRepository(PostMembreMandature);
+
+    const data = await pmmRepo
+      .createQueryBuilder("pmm")
+      .leftJoinAndSelect("pmm.poste", "poste")
+      .leftJoinAndSelect("poste.organe", "organe")
+      .leftJoinAndSelect("poste.arrondissement", "arrondissement")
+      .leftJoinAndSelect("pmm.membre", "membre")
+      .leftJoinAndSelect("pmm.mandature", "mandature")
+      .where("pmm.deletedAt IS NULL")
+      .andWhere("poste.deletedAt IS NULL")
+      .andWhere("organe.deletedAt IS NULL")
+      .getMany();
+
+    // Regroupement par (Organe + Mandature)
+    const grouped = new Map<string, any>();
+
+    data.forEach((item) => {
+      if (!item.poste?.organe || !item.mandature) return;
+
+      const key = `${item.poste.organe.id}-${item.mandature.id}`;
+
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          organeId: item.poste.organe.id,
+          organeNom: item.poste.organe.nom,
+          mandatureId: item.mandature.id,
+          mandatureLibelle: item.mandature.libelle,
+          postes: [],
+        });
+      }
+
+      const entry = grouped.get(key)!;
+
+      entry.postes.push({
+        id: item.poste.id,
+        numeroOrdre: item.poste.numeroOrdre,
+        nomPoste: item.poste.nomPoste,
+        arrondissement: item.poste.arrondissement
+          ? { id: item.poste.arrondissement.id, libelle: item.poste.arrondissement.libelle }
+          : null,
+        membre: item.membre
+          ? {
+              id: item.membre.id,
+              nom: item.membre.nom,
+              prenom: item.membre.prenom,
+              urlImage: item.membre.urlImage ? `membres/${item.membre.urlImage}` : null,
+            }
+          : null,
+      });
+    });
+
+    // Tri : dernière mandature en haut, puis par nom d'organe
+    const result = Array.from(grouped.values()).sort((a, b) => {
+      if (a.mandatureLibelle !== b.mandatureLibelle) {
+        return b.mandatureLibelle.localeCompare(a.mandatureLibelle);
+      }
+      return a.organeNom.localeCompare(b.organeNom);
+    });
+
+    // Tri des postes par numéro d'ordre
+    result.forEach(group => {
+      group.postes.sort((a: any, b: any) => a.numeroOrdre - b.numeroOrdre);
+    });
+
+    return success(res, 200, result, "Liste récupérée avec succès");
+  } catch (err: any) {
+    console.error(err);
+    return generateServerErrorCode(res, 500, err.message, "Erreur serveur");
+  }
 };
 
 
+
+// GET /pmms - Liste avec pagination + recherche + filtre mandature
+export const getAllPostMembreMandatures = async (req: Request, res: Response) => {
+  try {
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
+    const search = (req.query.mot as string) || "";
+    const mandatureId = req.query.mandatureId ? parseInt(req.query.mandatureId as string) : null;
+
+    const pmmRepo = myDataSource.getRepository(PostMembreMandature);
+
+    let query = pmmRepo.createQueryBuilder("pmm")
+      .leftJoinAndSelect("pmm.poste", "poste")
+      .leftJoinAndSelect("poste.organe", "organe")
+      .leftJoinAndSelect("poste.arrondissement", "arrondissement")
+      .leftJoinAndSelect("pmm.membre", "membre")
+      .leftJoinAndSelect("pmm.mandature", "mandature")
+      .where("pmm.deletedAt IS NULL")
+      .andWhere("poste.deletedAt IS NULL")
+      .andWhere("organe.deletedAt IS NULL");
+
+    // Recherche par mot-clé
+    if (search) {
+      query = query.andWhere(
+        "(organe.nom LIKE :search OR poste.nomPoste LIKE :search OR membre.nom LIKE :search OR membre.prenom LIKE :search)",
+        { search: `%${search}%` }
+      );
+    }
+
+    // Filtre par mandature
+    if (mandatureId) {
+      query = query.andWhere("mandature.id = :mandatureId", { mandatureId });
+    }
+
+    const [items, total] = await query
+      .orderBy("mandature.libelle", "DESC")
+      .addOrderBy("organe.nom", "ASC")
+      .addOrderBy("poste.numeroOrdre", "ASC")
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+
+    // Regroupement par Organe + Mandature
+    const grouped = new Map<string, any>();
+
+    items.forEach(item => {
+      if (!item.poste?.organe || !item.mandature) return;
+
+      const key = `${item.poste.organe.id}-${item.mandature.id}`;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          organeId: item.poste.organe.id,
+          organeNom: item.poste.organe.nom,
+          mandatureId: item.mandature.id,
+          mandatureLibelle: item.mandature.libelle,
+          postes: []
+        });
+      }
+
+      grouped.get(key)!.postes.push({
+        id: item.poste.id,
+        numeroOrdre: item.poste.numeroOrdre,
+        nomPoste: item.poste.nomPoste,
+        arrondissement: item.poste.arrondissement ? {
+          id: item.poste.arrondissement.id,
+          libelle: item.poste.arrondissement.libelle
+        } : null,
+        membre: item.membre ? {
+          id: item.membre.id,
+          nom: item.membre.nom,
+          prenom: item.membre.prenom,
+          urlImage: item.membre.urlImage ? `membres/${item.membre.urlImage}` : null
+        } : null
+      });
+    });
+
+    const result = Array.from(grouped.values());
+    result.forEach(g => g.postes.sort((a: any, b: any) => a.numeroOrdre - b.numeroOrdre));
+
+    return res.status(200).json({
+      success: true,
+      data: result,
+      totalPages: Math.ceil(total / limit),
+      totalElements: total,
+      currentPage: page
+    });
+
+  } catch (err: any) {
+    console.error(err);
+    return res.status(500).json({ success: false, message: "Erreur serveur" });
+  }
+};
+
+// DELETE /pmms/organe/:organeId/mandature/:mandatureId
+export const deleteByOrganeAndMandature = async (req: Request, res: Response) => {
+  try {
+    const { organeId, mandatureId } = req.params;
+
+    await myDataSource.getRepository(PostMembreMandature)
+      .createQueryBuilder()
+      .softDelete()
+      .from(PostMembreMandature)
+      .where("poste.organeId = :organeId AND mandatureId = :mandatureId", {
+        organeId: parseInt(organeId),
+        mandatureId: parseInt(mandatureId)
+      })
+      .execute();
+
+    return res.status(200).json({ success: true, message: "Supprimé avec succès" });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: "Erreur suppression" });
+  }
+};
 export const getPostMembreMandature = async (req: Request, res: Response) => {
   try {
     const mandatureId = Number(req.params.mandatureId);
