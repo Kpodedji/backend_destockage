@@ -170,7 +170,7 @@ export const fileFilter = (req, file, cb) => {
 export const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 1024 * 1024 * 5 //5Mo
+    fileSize: 1024 * 1024 * 50 //50Mo
   },
   fileFilter: fileFilter
 });
@@ -186,7 +186,7 @@ export const listen = multer({
 export const prduitListen = multer({
   storage: produitstorage,
   limits: {
-    fileSize: 1024 * 1024 * 2 //2Mo
+    fileSize: 1024 * 1024 * 20 //20Mo
   },
   fileFilter: fileFilter
 });
@@ -194,7 +194,7 @@ export const prduitListen = multer({
 export const articleListen = multer({
   storage: articlestorage,
   limits: {
-    fileSize: 1024 * 1024 * 2 //2Mo
+    fileSize: 1024 * 1024 * 20 //20Mo
   },
   fileFilter: fileFilter
 });
@@ -202,7 +202,7 @@ export const articleListen = multer({
 export const membreListen = multer({
   storage: membrestorage,
   limits: {
-    fileSize: 1024 * 1024 * 10 //10Mo
+    fileSize: 1024 * 1024 * 50 //10Mo
   },
   fileFilter: fileFilter
 });
@@ -210,7 +210,7 @@ export const membreListen = multer({
 export const partenaireListen= multer({
   storage: partenairestorage,
   limits: {
-    fileSize: 1024 * 1024 * 10 //10Mo
+    fileSize: 1024 * 1024 * 50 //50Mo
   },
   fileFilter: fileFilter
 })
