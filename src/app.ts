@@ -59,7 +59,7 @@ const app = express();
 //   origin: "http://localhost:5173", // ton front Vue
 //   credentials: true,
 // }))
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 //gestion des cookie
 app.use(cookieParser());
@@ -69,7 +69,7 @@ app.use(cookieParser());
 
 //Autoriser les entrés json
 //app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.urlencoded({ extended: true, limit: '50mb' }));
 
 //Gestion des cors
 app.use(

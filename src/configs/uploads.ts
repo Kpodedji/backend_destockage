@@ -178,7 +178,7 @@ export const upload = multer({
 export const listen = multer({
   storage: storage,
   limits: {
-    fileSize: 1024 * 1024 * 2 //2Mo
+    fileSize: 1024 * 1024 * 50 //50Mo
   },
   fileFilter: fileFilter
 });
