@@ -45,28 +45,19 @@ if (process.env.NODE_ENV !== "prod") {
 
 //Initialisation et connection de la base de donnée
 myDataSource
-  .initialize()
-  .then(() => {
-    //  console.log("Data Source has been initialized!")
-  })
-  .catch((err) => {
-    console.error("Error during Data Source initialization:", err);
-  });
+.initialize()
+.then(() => {
+  //  console.log("Data Source has been initialized!")
+})
+.catch((err) => {
+  console.error("Error during Data Source initialization:", err);
+});
 
 // create and setup express app
 const app = express();
-// app.use(cors({
-//   origin: "http://localhost:5173", // ton front Vue
-//   credentials: true,
-// }))
 app.use(express.json({ limit: '50mb' }));
-
 //gestion des cookie
 app.use(cookieParser());
-// app.use(cors({
-//   origin: '*'
-// }));
-
 //Autoriser les entrés json
 //app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true, limit: '50mb' }));
@@ -90,43 +81,23 @@ app.use(
       "http://192.168.8.59:8081",
       "http://192.168.8.59:8080",
       "http://localhost:4002",
+      "http://adminadjohoun.nostests.com",
+      "http://mairieadjohoun.nostests.com",
+      "http://apimairieadjohoun.romastechnologie.com",
     ],
     credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-//gestion des fichier static
+app.options("*", cors());
 
+//gestion des fichier static
 app.use("/uploads", express.static("uploads"));
 app.use("/uploads/membres", express.static("../uploads/membres"));
 app.use("/uploads/partenaires", express.static("../uploads/partenaires"));
 
-//Gestion des visiteurs
-// app.use(
-//   session({
-//     secret: "disnelkey",
-//     resave: false,
-//     saveUninitialized: true,
-//     cookie: { secure: false, maxAge: 60000 },
-//   })
-// );
-
-
-
-// app.use((req, res, next) => {
-//   if (req.session) {
-//     console.log("Session exists:", req.session);
-//     // Optionally, you can set a value in the session to test persistence
-//     if (!req.session.isNew) {
-//       console.log("Session is not new");
-//     } else {
-//       console.log("Session is new");
-//     }
-//   } else {
-//     console.log("No session found");
-//   }
-//   next();
-// });
 
 LibreRoutes(app);
 
@@ -163,7 +134,6 @@ categorieInfosRoutes(app);
 //parametre
 parametresRoutes(app);
 
-
 rolesRoutes(app);
 
 userRoutes(app);
@@ -171,12 +141,10 @@ userRoutes(app);
 permissionsRoutes(app);
 
 journalRoutes(app);
-
 //Pays
 paysRoutes(app);
 
 alaUneRoutes(app);
-
 //Menu
 MenuRoutes(app);
 PartenairesRoutes(app);
@@ -187,44 +155,27 @@ OrganesRoutes(app);
 chefquartierRoute(app);
 arrondissementsRoutes(app);
 newslettersRoutes(app);
-
-
 //Contact
 ContactRoutes(app);
 
 
 //Autorisation des entêtes
-app.use((req, res, next) => {
-  res.header("Access-Control-Allow-Origin", "*");
-  res.header(
-    "Access-Control-Allow-Headers",
-    "Origin, Content-Type, Accept, Authorization"
-  );
-  if (req.method === "OPTIONS") {
-    res.header("Access-Control-Allow-Methods", "PUT, POST, PATCH, DELETE, GET");
-    return res.status(200).json({});
-  }
-  next();
-});
-// app.use("/api",MenuRoutes)
-// app.use("/api",PartenairesRoutes)
-// app.use("/api",MandatureRoutes)
-// app.use("/api", PostMandatureMembreRoute)
-// app.use("/api", MembreRoutes)
+// app.use((req, res, next) => {
+//   res.header("Access-Control-Allow-Origin", "*");
+//   res.header(
+//     "Access-Control-Allow-Headers",
+//     "Origin, Content-Type, Accept, Authorization"
+//   );
+//   if (req.method === "OPTIONS") {
+//     res.header("Access-Control-Allow-Methods", "PUT, POST, PATCH, DELETE, GET");
+//     return res.status(200).json({});
+//   }
+//   next();
+// });
+
 
 app.use('/contact', contactRouter);
-/*
-app.use('/api/generationdata', generedatas);
-//auth
-authentication(app);
-//app.use(isAuthenticatedOne); 
-//gestion des roles
-rolesRoutes(app);
-// journal connexion et operation
-journalRoutes(app);
-permissionsRoutes(app);
-//gestions des utilisateurs
-userRoutes(app);*/
+
 // On gère les routes 404.
 app.use(({ res }) => {
   const message =
