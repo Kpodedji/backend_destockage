@@ -87,6 +87,7 @@ export const createArticle = async (req: Request, res: Response) => {
     }
     console.log("req 000 ===> ", req["files"]);
     convertStringToBoolean(req.body, 'estPublie');
+    
     const menu= myDataSource.getRepository(Menu).findOneBy({ id: req.body.menu});
         if (!menu) {
             return generateServerErrorCode(res, 404, null, "Le menu spécifié n'existe pas.");
@@ -346,7 +347,8 @@ export const getAllArticle = async (req: Request, res: Response) => {
         .leftJoinAndSelect('article.menu', 'menu')
         .leftJoinAndSelect('article.articletags', 'articletags')
         .leftJoinAndSelect('articletags.tag', 'tag')
-        .where("article.deletedAt IS NULL");
+        .where("article.deletedAt IS NULL")
+        .orderBy("article.id", "DESC");
     if (searchQueries.length > 0) {
         reque.andWhere(new Brackets(qb => {
             qb.where(searchQueries.join(' OR '), { keyword: `%${searchTerm}%` })
@@ -862,7 +864,7 @@ export const updateArticle = async (req: Request, res: Response) => {
 
 
 export const deleteArticle = async (req: Request, res: Response) => {
-    const resultat = await checkRelationsOneToMany('Article', parseInt(req.params.id));
+    // const resultat = await checkRelationsOneToMany('Article', parseInt(req.params.id));
     await myDataSource.getRepository(Article)
         .findOne({
             where: {
@@ -881,16 +883,16 @@ export const deleteArticle = async (req: Request, res: Response) => {
                 return generateServerErrorCode(res, 400, "L'id n'existe pas", message);
             }
 
-            if (resultat) {
-                const message = `Cet article est lié à d'autres enregistrements. Vous ne pouvez pas le supprimer.`
-                return generateServerErrorCode(res, 400, "Cet article est lié à d'autres enregistrements. Vous ne pouvez pas le supprimer.", message);
-            } else {
+            // if (resultat) {
+            //     const message = `Cet article est lié à d'autres enregistrements. Vous ne pouvez pas le supprimer.`
+            //     return generateServerErrorCode(res, 400, "Cet article est lié à d'autres enregistrements. Vous ne pouvez pas le supprimer.", message);
+            // } else {
                 myDataSource.getRepository(Article).softRemove(article)
-                    .then(_ => {
-                        const message = `L'article avec l'identifiant n°${article.id} a bien été supprimé.`;
-                        return success(res, 200, article, message);
-                    })
-            }
+                .then(_ => {
+                    const message = `L'article avec l'identifiant n°${article.id} a bien été supprimé.`;
+                    return success(res, 200, article, message);
+                })
+            // }
         }).catch(error => {
             const message = `L'article n'a pas pu être supprimé. Réessayez dans quelques instants.`
             return generateServerErrorCode(res, 500, error, message)
