@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, DeleteDateColumn, Entity,JoinTable, JoinColum
 import { Media } from "./Media";
 import { Article } from "./Article";
 import { Menu } from "../../gestiondesmenus/entity/Menu";
+import { Organisation } from "../../gestionmunicipalite/entity/Organisation";
 
 
 
@@ -55,6 +56,9 @@ export class CategorieArticle{
 
     @ManyToMany(() => Menu, (menu) => menu.categorieArticles) 
     menus: Menu[];
+
+    @OneToMany(() => Organisation, organisation => organisation.categorie)
+    organisations: Organisation[];
 
     
     @CreateDateColumn()

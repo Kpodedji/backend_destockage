@@ -36,6 +36,7 @@ import { arrondissementsRoutes } from "./modules/gestiondeszones/route/arrondiss
 import { ContactRoutes } from "./modules/gestiondescontacts/route/contact.route";
 import contactRouter from './contact'
 import { newslettersRoutes } from "./modules/gestiondesnewsletters/routes/newsletters.route";
+import { OrganisationRoutes } from "./modules/gestionmunicipalite/route/organisation.route";
 
 require("dotenv").config();
 
@@ -159,6 +160,7 @@ OrganesRoutes(app);
 chefquartierRoute(app);
 arrondissementsRoutes(app);
 newslettersRoutes(app);
+OrganisationRoutes(app);
 //Contact
 ContactRoutes(app);
 

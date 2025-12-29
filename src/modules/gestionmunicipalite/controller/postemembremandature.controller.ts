@@ -1014,26 +1014,22 @@ export const updateAssignationsForOrgane = async (req: Request, res: Response) =
           membreId = saved.id;
         }
 
-        // Récupération de l'assignation existante AVANT test conflit
+        // Récupération de l'assignation existante sur ce poste
         const existingPMM = await pmmRepo.findOne({
           where: { poste: { id: posteId }, mandature: { id: mandatureId } },
         });
 
-        // Vérification conflit
-        const conflict = await pmmRepo
+        // --- Déplacer un membre si déjà assigné à un autre poste du même organe ---
+        const previousAssign = await pmmRepo
           .createQueryBuilder("pmm")
           .leftJoin("pmm.poste", "p")
           .where("pmm.membreId = :membreId", { membreId })
           .andWhere("pmm.mandatureId = :mandatureId", { mandatureId })
           .andWhere("p.organeId = :organeId", { organeId })
-          // 👉 exclure l’assignation actuelle dans un update
-          .andWhere(existingPMM ? "pmm.id != :currentId" : "1=1", {
-            currentId: existingPMM?.id ?? 0
-          })
           .getOne();
 
-        if (conflict) {
-          throw new Error("Conflit : ce membre a déjà un poste dans cet organe pour cette mandature");
+        if (previousAssign && previousAssign.id !== existingPMM?.id) {
+          await pmmRepo.remove(previousAssign); // supprime l’ancienne assignation
         }
 
         // Mise à jour ou création assignation
