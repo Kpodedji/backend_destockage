@@ -9,7 +9,7 @@ export class Organisation {
     id: number    
     @Column({nullable:false})
     titre: string
-    @Column({nullable:false})
+    @Column('longtext',{nullable:false})
     description: string
     @Column({nullable:true})
 
@@ -24,7 +24,10 @@ export class Organisation {
     })
     organisations: Organisation[];
 
-    @ManyToOne(() => CategorieArticle, (categorie) => categorie.organisations)
+    @ManyToOne(() => CategorieArticle, (categorie) => categorie.organisations, {
+        nullable: true,
+        onDelete: "SET NULL",
+    })
     @JoinColumn({ name: "categorieId" })
     categorie: CategorieArticle;
 

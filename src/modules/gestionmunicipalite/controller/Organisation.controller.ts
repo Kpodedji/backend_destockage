@@ -406,7 +406,7 @@ export const updateOrganisation = async (req: MulterRequest, res: Response) => {
 };
 
 export const deleteOrganisation = async (req: Request, res: Response) => {
-  const id = parseInt(req.params.organisationId);
+  const id = parseInt(req.params.id);
 
   try {
     const orgRepo = myDataSource.getRepository(Organisation);
@@ -462,6 +462,35 @@ export const getAllSousOrganisations = async (req: Request, res: Response) => {
     return success(res, 200, sousOrganisations, "Toutes les sous-organisations récupérées");
   } catch (error: any) {
     return generateServerErrorCode(res, 500, error, "Erreur serveur");
+  }
+};
+export const getAllOrganisationss = async (req: Request, res: Response) => {
+  try {
+    const organisations = await myDataSource
+      .getRepository(Organisation)
+      .createQueryBuilder("organisation")
+      .leftJoinAndSelect("organisation.organisations", "subOrganisation")
+      .leftJoinAndSelect("organisation.categorie", "categorie")
+      .where("organisation.organisationId IS NULL") // ✅ SEULEMENT LES PARENTS
+      .andWhere("organisation.deletedAt IS NULL")
+      .orderBy("organisation.id", "ASC")
+      .getMany();
+
+    return success(
+      res,
+      200,
+      organisations,
+      "Liste des organisations parent récupérée"
+    );
+
+  } catch (error) {
+    console.error("Erreur getAllOrganisations:", error);
+    return generateServerErrorCode(
+      res,
+      500,
+      "SERVER_ERROR",
+      "Impossible de récupérer les organisations"
+    );
   }
 };
 
