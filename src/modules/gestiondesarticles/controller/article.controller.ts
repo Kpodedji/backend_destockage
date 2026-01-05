@@ -143,31 +143,49 @@ export const createArticle = async (req: Request, res: Response) => {
 }
 
 export const getTreeArticle = async (req: Request, res: Response) => {
-    await myDataSource.getRepository(Article).find({
-        relations: {
-            article: true,
-        },
-        where: {
-            categorieArticle: {
-                id: parseInt(req.params.categorieId)
-            }
-        },
-        order: {
-            datePublication: "DESC"
-        },
+  try {
+    const categorieId = parseInt(req.params.categorieId)
 
-        take: 3
+    if (isNaN(categorieId)) {
+      return generateServerErrorCode(
+        res,
+        400,
+        null,
+        "ID de catégorie invalide"
+      )
+    }
 
+    const articles = await myDataSource.getRepository(Article).find({
+      where: {
+        categorieArticle: { id: categorieId },
+      },
+      relations: {
+        categorieArticle: true,
+      },
+      order: {
+        datePublication: "DESC",
+      },
+      take: 3,
     })
-        .then((data) => {
-            const message = 'La liste des articles a bien été récupérée.';
-            return success(res, 200, { data: data }, message);
-        }).catch(error => {
-            const message = `La liste des articles n'a pas pu être récupérée. Réessayez dans quelques instants.`
-            //res.status(500).json({ message, data: error })
-            return generateServerErrorCode(res, 500, error, message)
-        })
-};
+
+    return success(
+      res,
+      200,
+      { articles },
+      "Articles récupérés avec succès"
+    )
+
+  } catch (error) {
+    console.error(error)
+    return generateServerErrorCode(
+      res,
+      500,
+      error,
+      "Impossible de récupérer les articles"
+    )
+  }
+}
+
 
 // export const getTreeArticle = async (req: Request, res: Response) => {
 //     const { page, limit, searchTerm, startIndex, searchQueries } = paginationAndRechercheInit(req, Article);

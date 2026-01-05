@@ -108,94 +108,58 @@ import { Article } from "../../gestiondesarticles/entity/Article";
 
 export const createOrganisation = async (req: Request, res: Response) => {
   try {
-    const {
-      titre,
-      description,
-      urlImage,
-      organisationId,
-      categorieId
-    } = req.body;
+    console.log("BODY:", req.body);
+    console.log("FILE:", req.file);
 
-    // 🔒 Validations de base
+    const titre = req.body.titre;
+    const description = req.body.description;
+    const organisationId = req.body.organisationId;
+    const categorieId = req.body.categorieId;
+
+    const imageFilename = req.file ? req.file.filename : null;
+
     if (!titre || !description) {
-      return generateServerErrorCode(
-        res,
-        400,
-        "VALIDATION_ERROR",
-        "Le titre et la description sont obligatoires"
-      );
+      return res.status(400).json({ message: "Titre et description obligatoires" });
     }
 
     if (!categorieId) {
-      return generateServerErrorCode(
-        res,
-        400,
-        "VALIDATION_ERROR",
-        "La catégorie d'article est obligatoire"
-      );
+      return res.status(400).json({ message: "Catégorie obligatoire" });
     }
 
     const orgRepo = myDataSource.getRepository(Organisation);
     const categorieRepo = myDataSource.getRepository(CategorieArticle);
 
-    // 🔎 Vérifier la catégorie
     const categorie = await categorieRepo.findOne({
       where: { id: Number(categorieId) }
     });
 
     if (!categorie) {
-      return generateServerErrorCode(
-        res,
-        404,
-        "NOT_FOUND",
-        "Catégorie d'article introuvable"
-      );
+      return res.status(404).json({ message: "Catégorie introuvable" });
     }
 
-    // 🔎 Vérifier l’organisation parente (si fournie)
-    let parentOrganisation: Organisation | null = null;
+    let parentOrganisation = null;
 
     if (organisationId) {
       parentOrganisation = await orgRepo.findOne({
         where: { id: Number(organisationId) }
       });
-
-      if (!parentOrganisation) {
-        return generateServerErrorCode(
-          res,
-          404,
-          "NOT_FOUND",
-          "Organisation parente introuvable"
-        );
-      }
     }
 
-    //  Création
     const organisation = orgRepo.create({
       titre,
       description,
-      urlImage: urlImage ?? null,
-      organisation: parentOrganisation ?? null,
+      urlImage: imageFilename, // ✅ ICI
+      organisation: parentOrganisation,
       categorie
     });
 
-    const savedOrganisation = await orgRepo.save(organisation);
+    const saved = await orgRepo.save(organisation);
 
-    return success(
-      res,
-      201,
-      savedOrganisation,
-      "Organisation créée avec succès"
-    );
+    return res.status(201).json(saved);
 
   } catch (error) {
-    console.error("Erreur createOrganisation:", error);
-    return generateServerErrorCode(
-      res,
-      500,
-      "SERVER_ERROR",
-      "Erreur lors de la création de l'organisation"
-    );
+    console.error(error);
+    return res.status(500).json({ message: "Erreur serveur" });
   }
 };
 

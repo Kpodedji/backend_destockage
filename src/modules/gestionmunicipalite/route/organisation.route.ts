@@ -6,7 +6,7 @@ import { getAllCommunes } from '../../gestiondeszones/controller/commune.control
 import { createOrganisation, deleteOrganisation, getAllOrganisations, getAllOrganisationss, getAllSousOrganisations, getOrganisation, getSousOrganisation, updateOrganisation } from '../controller/Organisation.controller';
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/menus"); // chemin où tu veux stocker tes fichiers
+    cb(null, "uploads"); // chemin où tu veux stocker tes fichiers
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -18,10 +18,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 export  const OrganisationRoutes =  (router: express.Router) => {
-  router.post('/api/organisations', upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "icone", maxCount: 1 },
-  ]),
+  router.post('/api/organisations', upload.single("urlImage"),
   createOrganisation
 );
   router.get('/api/organisations', getAllOrganisations);
@@ -32,10 +29,7 @@ export  const OrganisationRoutes =  (router: express.Router) => {
   router.get('/api/organisationss',getAllOrganisationss)
   router.put(
   '/api/organisations/:organisationId',
-  upload.fields([
-    { name: "image", maxCount: 1 },
-    { name: "icone", maxCount: 1 },
-  ]),
+  upload.single("urlImage"),
   updateOrganisation
 );
 
