@@ -7,38 +7,23 @@ import session from "express-session";
 const express = require("express");
 import "dotenv/config";
 import { myDataSource } from "./configs/data-source";
-import { articlesRoutes } from "./modules/gestiondesarticles/route/article.route";
-import { categorieArticlesRoutes } from "./modules/gestiondesarticles/route/categorieArticle.route";
-import { typesMediasRoutes } from "./modules/gestiondesarticles/route/typeMedia.route";
-import { categorieFaqsRoutes } from "./modules/gestiondesfaqs/route/categorieFaq.route";
-import { faqsRoutes } from "./modules/gestiondesfaqs/route/faq.route";
-import { tagsRoutes } from "./modules/gestiondesfaqs/route/tag.route";
-import { aproposRoutes } from "./modules/gestiondesparametres/route/apropos.route";
-import { categorieInfosRoutes } from "./modules/gestiondesparametres/route/categorieInfo.route";
-import { parametresRoutes } from "./modules/gestiondesparametres/route/parametre.route";
+
 import { authentication } from "./modules/gestiondesutilisateurs/route/auth.route";
-import { rolesRoutes } from "./modules/gestiondesutilisateurs/route/role.route";
-import { userRoutes } from "./modules/gestiondesutilisateurs/route/user.route";
+import { Role } from "./modules/gestiondesutilisateurs/entity/role.entity";
 import { permissionsRoutes } from "./modules/gestiondesutilisateurs/route/permission.route";
 import { journalRoutes } from "./modules/gestiondesutilisateurs/route/journal.route";
-import { paysRoutes } from "./modules/gestiondespays/route/pays.route";
 import { isAuthenticatedOne } from "./middlewares/auth.middleware";
-import { LibreRoutes } from "./modules/libresRoute";
-import { MenuRoutes } from "./modules/gestiondesmenus/route/menu.route";
-import { alaUneRoutes } from "./modules/gestiondesarticles/route/aLaUne.route";
-import { PartenairesRoutes } from "./modules/gestiondespartenaires/route/partenaire.route";
-import { MandatureRoutes } from "./modules/gestionmunicipalite/route/mandature.route";
-import { MembreRoutes } from "./modules/gestionmunicipalite/route/membre.route";
-import { PostMandatureMembreRoute } from "./modules/gestionmunicipalite/route/postemandature.route";
-import { OrganesRoutes } from "./modules/gestionmunicipalite/route/organes.route";
-import { chefquartierRoute } from "./modules/gestiondeszones/route/chefquartier.route";
-import { arrondissementsRoutes } from "./modules/gestiondeszones/route/arrondissement.route";
-import { ContactRoutes } from "./modules/gestiondescontacts/route/contact.route";
-import contactRouter from './contact'
-import { newslettersRoutes } from "./modules/gestiondesnewsletters/routes/newsletters.route";
-import { OrganisationRoutes } from "./modules/gestionmunicipalite/route/organisation.route";
+import { salleRoute } from "./modules/gestiodesSalles/route/salle.route";
+import { ReservationRoute } from "./modules/gestiondesReservations/route/reservation.route";
+import { EquipementRoute } from "./modules/gestiondesEquipements/route/equipement.route";
+import { UserRoute } from "./modules/gestiondesutilisateurs/route/user.route";
+import { rolesRoutes } from "./modules/gestiondesutilisateurs/route/role.route";
+import { niveauRoutes } from "./modules/gestionNiveau/route/niveau.routes";
 
-require("dotenv").config();
+
+
+
+require("dotenv").config();  
 
 if (process.env.NODE_ENV !== "prod") {
   //console.log(process.env.NODE_ENV)
@@ -104,65 +89,20 @@ app.use("/uploads/membres", express.static("../uploads/membres"));
 app.use("/uploads/partenaires", express.static("../uploads/partenaires"));
 
 
-LibreRoutes(app);
+// LibreRoutes(app);
 
-authentication(app);
-//app.use(isAuthenticatedOne);*/
+// authentication(app);
 
-
-//Articles
-articlesRoutes(app);
-//CategorieArticle
-categorieArticlesRoutes(app);
-
-//AlaUne
-alaUneRoutes(app);
-
-//typeMedia
-typesMediasRoutes(app);
-
-//CategorieFaq
-categorieFaqsRoutes(app);
-
-//faq
-faqsRoutes(app);
-
-//tag
-tagsRoutes(app);
-
-//Apropos
-aproposRoutes(app);
-
-//CategorieInfo
-categorieInfosRoutes(app);
-
-//parametre
-parametresRoutes(app);
-
+salleRoute(app);
+ReservationRoute(app);
+EquipementRoute(app);
+UserRoute(app);
 rolesRoutes(app);
-
-userRoutes(app);
-
+authentication(app);
 permissionsRoutes(app);
+niveauRoutes(app);
 
-journalRoutes(app);
-//Pays
-paysRoutes(app);
-
-alaUneRoutes(app);
-//Menu
-MenuRoutes(app);
-PartenairesRoutes(app);
-MandatureRoutes(app);
-PostMandatureMembreRoute(app);
-MembreRoutes(app);
-OrganesRoutes(app);
-chefquartierRoute(app);
-arrondissementsRoutes(app);
-newslettersRoutes(app);
-OrganisationRoutes(app);
-//Contact
-ContactRoutes(app);
+//app.use(isAuthenticatedOne);*/
 
 
 //Autorisation des entêtes
@@ -179,8 +119,6 @@ ContactRoutes(app);
 //   next();
 // });
 
-
-app.use('/contact', contactRouter);
 
 // On gère les routes 404.
 app.use(({ res }) => {

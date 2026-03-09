@@ -4,7 +4,7 @@ Register, verifyAuth, ResetPasswordAbonner, SendResetPasswordCode,
  } from "../controller/auth.controller";
 
 export const authentication = (router: Router) => {
-    // router.post('/api/auth/register', Register)
+    router.post('/api/auth/register', Register)
     //router.post('/auth/registernew', RegisterPassport)
     //router.post('/auth/loginnew', LoginPassport)
     router.post('/api/sendrestepasswordcode/abonner', SendResetPasswordCode)

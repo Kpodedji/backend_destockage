@@ -1,47 +1,49 @@
-import { Entity, PrimaryGeneratedColumn, Column, DeleteDateColumn, CreateDateColumn, UpdateDateColumn, OneToMany, Timestamp, ManyToOne } from "typeorm"
-import { RolePermission } from "./RolePermission.entity"
-import { User } from "./user.entity"
-import { IsNotEmpty } from "class-validator"
-// import { Marchand } from "../../gestiondesmarchands/entity/Marchand"
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  DeleteDateColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  ManyToMany,
+} from "typeorm";
+
+import { RolePermission } from "./RolePermission.entity";
+import { User } from "./user.entity";
+import { IsNotEmpty } from "class-validator";
 
 @Entity()
 export class Role {
-    @PrimaryGeneratedColumn()
-    id: number
+  @PrimaryGeneratedColumn()
+  id: number;
 
-    @Column({nullable:false, unique: true})
-    @IsNotEmpty({ message: 'Le nom est une propriété requise.' })
-    nom: string
+  @Column({ nullable: false, unique: true })
+  @IsNotEmpty({ message: "Le nom est une propriété requise." })
+  nom: string;
 
-    @Column({nullable:false, unique: true})
-    @IsNotEmpty({ message: 'La description est une propriété requise.' })
-    description: string
+  @Column({ nullable: false, unique: true })
+  @IsNotEmpty({ message: "La description est une propriété requise." })
+  description: string;
 
-    // @Column({ type: 'simple-array', nullable: false })
-    // privileges: string[];
+  // ✅ Flag admin — indépendant du nom du rôle
+  @Column({ default: false })
+  isAdmin: boolean;
 
-    @OneToMany(() => RolePermission, rolePermission => rolePermission.role,{ cascade: true})
-    public rolePermissions: RolePermission[];
+  @OneToMany(() => RolePermission, (rolePermission) => rolePermission.role, {
+    cascade: true,
+  })
+  rolePermissions: RolePermission[];
 
-    @OneToMany(() => User, (user) => user.role,)
-    users: User
+  @ManyToMany(() => User, (user) => user.roles)
+  users: User[];
 
-    @Column({default:false})
-    estMarchand: boolean
+  @CreateDateColumn()
+  createdAt: Date;
 
-    @Column({ nullable: true })
-    marchandId: number;
+  @UpdateDateColumn()
+  updatedAt: Date;
 
-    // @ManyToOne(() => Marchand, marchand => marchand.roles)
-    // marchand: Marchand;
-
-    @CreateDateColumn()
-    createdAt:Date;
-
-    @UpdateDateColumn()
-    updatedAt:Date;
-
-    @DeleteDateColumn()
-    deletedAt:Date;
-
+  @DeleteDateColumn()
+  deletedAt: Date;
 }
