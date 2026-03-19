@@ -6,6 +6,8 @@ import session from "express-session";
 // import * as express from "express";
 const express = require("express");
 import "dotenv/config";
+
+require("dotenv").config();  
 import { myDataSource } from "./configs/data-source";
 
 import { authentication } from "./modules/gestiondesutilisateurs/route/auth.route";
@@ -19,12 +21,13 @@ import { EquipementRoute } from "./modules/gestiondesEquipements/route/equipemen
 import { UserRoute } from "./modules/gestiondesutilisateurs/route/user.route";
 import { rolesRoutes } from "./modules/gestiondesutilisateurs/route/role.route";
 import { niveauRoutes } from "./modules/gestionNiveau/route/niveau.routes";
+import { iaRoutes } from "./modules/gestionChatbotassistan/route/ia.routes";
 
 
 
 
-require("dotenv").config();  
 
+ 
 if (process.env.NODE_ENV !== "prod") {
   //console.log(process.env.NODE_ENV)
 }
@@ -101,6 +104,7 @@ rolesRoutes(app);
 authentication(app);
 permissionsRoutes(app);
 niveauRoutes(app);
+iaRoutes(app);
 
 //app.use(isAuthenticatedOne);*/
 

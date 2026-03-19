@@ -32,6 +32,9 @@ export class Reservation {
 
   @Column({ nullable: true })
   document: string;
+  // ✅ AJOUTER ICI
+@Column({ default: 'en_attente' })
+validation: string;
 
   @ManyToOne(() => Salle, salle => salle.reservations, { eager: true })
   @JoinColumn({ name: "salleId" })

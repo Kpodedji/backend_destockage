@@ -42,23 +42,19 @@ export const getAvailableSalles = async (req: Request, res: Response) => {
 };
 
 /* ======================================================
-   2️⃣  CREATE RESERVATION — ✅ MODIFIÉ : userId + document upload
+   2️⃣  CREATE RESERVATION
 ====================================================== */
 export const createReservation = async (req: Request, res: Response) => {
   try {
     const { salleId, dateDebut, dateFin, equipements, motif } = req.body;
-
-    // ✅ userId depuis middleware isAuthenticatedOne
     const userId = req.body.userCreation || req.body.userId || null;
 
-    // 🔍 DEBUG
     console.log('=== CREATE RESERVATION ===')
     console.log('req.body:', req.body)
     console.log('motif:', motif)
     console.log('salleId:', salleId)
     console.log('req.file:', (req as any).file)
 
-    // ✅ MODIFIÉ : chemin du document uploadé (si multer est configuré)
     const documentPath = (req as any).file ? (req as any).file.filename : null;
 
     if (!salleId || !dateDebut || !dateFin)
@@ -79,7 +75,6 @@ export const createReservation = async (req: Request, res: Response) => {
     const reservationRepo = myDataSource.getRepository(Reservation);
     const equipRepo       = myDataSource.getRepository(Equipement);
 
-    // ✅ MODIFIÉ : userId + document + motif
     const reservation = new Reservation();
     reservation.salleId   = salleId;
     reservation.dateDebut = dateDebut;
@@ -106,6 +101,14 @@ export const createReservation = async (req: Request, res: Response) => {
    3️⃣  GET ALL RESERVATIONS
 ====================================================== */
 export const getAllReservation = async (req: Request, res: Response) => {
+  const uneMinuteAvant = new Date(Date.now() - 60 * 1000)
+  await myDataSource.getRepository(Reservation)
+    .createQueryBuilder()
+    .softDelete()
+    .where("dateFin < :uneMinuteAvant", { uneMinuteAvant })
+    .andWhere("deletedAt IS NULL")
+    .execute()
+
   try {
     const { limit, startIndex, searchTerm, searchQueries } =
       paginationAndRechercheInit(req, Reservation);
@@ -114,7 +117,6 @@ export const getAllReservation = async (req: Request, res: Response) => {
       .createQueryBuilder("reservation")
       .leftJoinAndSelect("reservation.salle", "salle")
       .leftJoinAndSelect("reservation.equipements", "equipement")
-      // ✅ MODIFIÉ : jointure sur user pour avoir le nom de la personne
       .leftJoinAndMapOne(
         "reservation.user",
         "user",
@@ -179,7 +181,6 @@ export const updateReservation = async (req: Request, res: Response) => {
     if (dateFin)   reservation.dateFin   = new Date(dateFin) as any;
     if (motif !== undefined) reservation.motif = motif || null;
 
-    // ✅ Nouveau document si uploadé
     const documentPath = (req as any).file ? (req as any).file.filename : null;
     if (documentPath) reservation.document = documentPath;
 
@@ -208,5 +209,75 @@ export const deleteReservation = async (req: Request, res: Response) => {
     return success(res, 200, reservation, "Réservation supprimée avec succès.");
   } catch (error) {
     return generateServerErrorCode(res, 500, error, "Impossible de supprimer la réservation.");
+  }
+};
+
+/* ======================================================
+   7️⃣  MES RESERVATIONS (utilisateur connecté)
+====================================================== */
+export const getMesReservations = async (req: Request, res: Response) => {
+  try {
+    // Décoder le token directement (GET n'a pas de body)
+    const authHeader = req.headers.authorization
+    if (!authHeader)
+      return generateServerErrorCode(res, 401, null, "Token manquant.")
+
+    const Jwt = require('jsonwebtoken')
+    const token = authHeader.split(' ')[1]
+    const decoded: any = Jwt.verify(token, 'Romas@2023')
+    const userId = decoded.userId
+
+    console.log('=== MES RESERVATIONS === userId:', userId)
+
+    if (!userId)
+      return generateServerErrorCode(res, 401, null, "Utilisateur non authentifié.")
+
+    const reservations = await myDataSource.getRepository(Reservation)
+      .createQueryBuilder("reservation")
+      .leftJoinAndSelect("reservation.salle", "salle")
+      .where("reservation.userId = :userId", { userId })
+      .andWhere("reservation.deletedAt IS NULL")
+      .orderBy("reservation.createdAt", "DESC")
+      .getMany();
+
+    return success(res, 200, reservations, "Mes réservations récupérées avec succès.");
+  } catch (error) {
+    return generateServerErrorCode(res, 500, error, "Impossible de récupérer vos réservations.");
+  }
+};
+
+/* ======================================================
+   8️⃣  VALIDER RESERVATION
+====================================================== */
+export const validerReservation = async (req: Request, res: Response) => {
+  try {
+    const reservation = await myDataSource.getRepository(Reservation)
+      .findOneBy({ id: parseInt(req.params.id) });
+    if (!reservation)
+      return generateServerErrorCode(res, 404, null, "Réservation introuvable.");
+
+    reservation.validation = 'validee';
+    await myDataSource.getRepository(Reservation).save(reservation);
+    return success(res, 200, reservation, "Réservation validée avec succès.");
+  } catch (error) {
+    return generateServerErrorCode(res, 500, error, "Impossible de valider la réservation.");
+  }
+};
+
+/* ======================================================
+   9️⃣  REJETER RESERVATION
+====================================================== */
+export const rejeterReservation = async (req: Request, res: Response) => {
+  try {
+    const reservation = await myDataSource.getRepository(Reservation)
+      .findOneBy({ id: parseInt(req.params.id) });
+    if (!reservation)
+      return generateServerErrorCode(res, 404, null, "Réservation introuvable.");
+
+    reservation.validation = 'rejetee';
+    await myDataSource.getRepository(Reservation).save(reservation);
+    return success(res, 200, reservation, "Réservation rejetée avec succès.");
+  } catch (error) {
+    return generateServerErrorCode(res, 500, error, "Impossible de rejeter la réservation.");
   }
 };
